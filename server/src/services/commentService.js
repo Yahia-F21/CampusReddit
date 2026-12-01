@@ -1,0 +1,185 @@
+import { Comment } from '../models/Comment.js';
+import { Post } from '../models/Post.js';
+import { AppError } from '../utils/AppError.js';
+import { assertValidObjectId, parseRequiredText } from '../utils/validation.js';
+
+/**
+ * Convert flat chronological comments into a nested tree in O(N) time.
+ */
+export function buildCommentTree(flatComments) {
+  const nodeById = new Map();
+  const roots = [];
+
+  for (const comment of flatComments) {
+    nodeById.set(String(comment._id), { ...comment, replies: [] });
+  }
+
+  for (const comment of flatComments) {
+    const node = nodeById.get(String(comment._id));
+    const parentId = comment.parentCommentId ? String(comment.parentCommentId) : null;
+
+    if (parentId && nodeById.has(parentId)) {
+      nodeById.get(parentId).replies.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
+
+  return roots;
+}
+
+/**
+ * GET /api/posts/:id/comments
+ * Fetch all comments for a post and return them as a nested tree plus totalCount.
+ */
+export async function getCommentsByPost(postId) {
+  assertValidObjectId(postId, 'post ID');
+
+  const postExists = await Post.exists({ _id: postId });
+  if (!postExists) {
+    throw new AppError('Post not found', 404);
+  }
+
+  const flatComments = await Comment.find({ postId })
+    .sort({ createdAt: 1 })
+    .populate('authorId', 'username')
+    .lean();
+
+  return {
+    postId: String(postId),
+    totalCount: flatComments.length,
+    comments: buildCommentTree(flatComments),
+  };
+}
+
+/**
+ * POST /api/posts/:id/comments
+ * Create a top-level comment or a nested reply; validates parent belongs to the same post.
+ */
+export async function createComment({ postId, userId, content, parentCommentId = null }) {
+  assertValidObjectId(postId, 'post ID');
+  assertValidObjectId(userId, 'user ID');
+  const trimmedContent = parseRequiredText(content, 'Comment content', 5000);
+
+  const postExists = await Post.exists({ _id: postId });
+  if (!postExists) {
+    throw new AppError('Post not found', 404);
+  }
+
+  let normalizedParentId = null;
+  if (parentCommentId !== null && parentCommentId !== undefined && parentCommentId !== '') {
+    assertValidObjectId(parentCommentId, 'parent comment ID');
+    const parent = await Comment.findById(parentCommentId).lean();
+    if (!parent) {
+      throw new AppError('Parent comment not found', 404);
+    }
+    if (String(parent.postId) !== String(postId)) {
+      throw new AppError('Parent comment does not belong to this post', 400);
+    }
+    normalizedParentId = parent._id;
+  }
+
+  const created = await Comment.create({
+    authorId: userId,
+    postId,
+    parentCommentId: normalizedParentId,
+    content: trimmedContent,
+  });
+
+  const populated = await Comment.findById(created._id)
+    .populate('authorId', 'username')
+    .lean();
+
+  return { ...populated, replies: [] };
+}
+
+/**
+ * PATCH /api/comments/:id
+ * Edit an owned comment and mark isEdited = true.
+ */
+export async function updateComment({ commentId, userId, content }) {
+  assertValidObjectId(commentId, 'comment ID');
+  assertValidObjectId(userId, 'user ID');
+  const trimmedContent = parseRequiredText(content, 'Comment content', 5000);
+
+  const comment = await Comment.findById(commentId);
+  if (!comment) {
+    throw new AppError('Comment not found', 404);
+  }
+
+  if (String(comment.authorId) !== String(userId)) {
+    throw new AppError('You can only edit your own comments', 403);
+  }
+
+  comment.content = trimmedContent;
+  comment.isEdited = true;
+  await comment.save();
+
+  return Comment.findById(comment._id).populate('authorId', 'username').lean();
+}
+
+/**
+ * Shared subtree cascade deletion helper (BFS over parentCommentId).
+ * Reused by both user deletion and Member 2's moderator deletion.
+ */
+export async function deleteCommentSubtree(commentId, session = null) {
+  assertValidObjectId(commentId, 'comment ID');
+
+  const idsToDelete = [commentId];
+  let frontier = [commentId];
+
+  while (frontier.length > 0) {
+    const query = Comment.find({ parentCommentId: { $in: frontier } }).select('_id');
+    if (session) {
+      query.session(session);
+    }
+    const children = await query.lean();
+
+    if (children.length === 0) {
+      break;
+    }
+
+    frontier = children.map((child) => child._id);
+    idsToDelete.push(...frontier);
+  }
+
+  const options = session ? { session } : {};
+  const result = await Comment.deleteMany({ _id: { $in: idsToDelete } }, options);
+  return {
+    deletedCount: result.deletedCount,
+    deletedIds: idsToDelete.map(String),
+  };
+}
+
+/**
+ * DELETE /api/comments/:id
+ * Delete an owned comment and all nested replies underneath it.
+ */
+export async function deleteOwnedComment({ commentId, userId }) {
+  assertValidObjectId(commentId, 'comment ID');
+  assertValidObjectId(userId, 'user ID');
+
+  const comment = await Comment.findById(commentId).lean();
+  if (!comment) {
+    throw new AppError('Comment not found', 404);
+  }
+
+  if (String(comment.authorId) !== String(userId)) {
+    throw new AppError('You can only delete your own comments', 403);
+  }
+
+  const deletion = await deleteCommentSubtree(comment._id);
+  return {
+    message: 'Comment deleted',
+    ...deletion,
+  };
+}
+
+/**
+ * Shared cleanup helper for Member 3 / Member 2 when deleting an entire post.
+ */
+export async function deleteCommentsByPostId(postId, session = null) {
+  assertValidObjectId(postId, 'post ID');
+  const options = session ? { session } : {};
+  return Comment.deleteMany({ postId }, options);
+}
