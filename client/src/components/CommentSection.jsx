@@ -38,37 +38,42 @@ function removeCommentFromTree(nodes, deletedId) {
 }
 
 /**
- * Full post discussion container (Member 4).
+ * Full post discussion container (Member 4 + Member 2 moderator hooks).
  */
-export default function CommentSection({ postId, auth, currentUserId }) {
+export default function CommentSection({
+  postId,
+  auth,
+  currentUserId,
+  isModerator = false,
+  onModerateRemove,
+  revision = 0,
+}) {
   const [comments, setComments] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let active = true;
+    const ctrl = new AbortController();
     setLoading(true);
     setError('');
 
     api
-      .getComments(postId)
+      .getComments(postId, ctrl.signal)
       .then((data) => {
-        if (!active) return;
+        if (ctrl.signal.aborted) return;
         setComments(data.comments || []);
         setTotalCount(data.totalCount || 0);
       })
       .catch((err) => {
-        if (active) setError(err.message);
+        if (err.name !== 'AbortError') setError(err.message);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       });
 
-    return () => {
-      active = false;
-    };
-  }, [postId]);
+    return () => ctrl.abort();
+  }, [postId, revision]);
 
   async function handleCreateTopLevel(content) {
     const { comment } = await api.createComment(postId, { content, parentCommentId: null }, auth);
@@ -99,11 +104,7 @@ export default function CommentSection({ postId, auth, currentUserId }) {
   }
 
   return (
-    <section className="comments-card">
-      <h3 style={{ margin: '0 0 12px', fontSize: 16 }}>
-        Comments ({totalCount})
-      </h3>
-
+    <div className="comments-wrap">
       {error && <div className="error-banner">{error}</div>}
 
       {currentUserId ? (
@@ -113,27 +114,33 @@ export default function CommentSection({ postId, auth, currentUserId }) {
           onSubmit={handleCreateTopLevel}
         />
       ) : (
-        <p style={{ color: '#787c7e' }}>Log in to join the discussion.</p>
+        <p className="muted" style={{ margin: '6px 0' }}>
+          Select an account above to vote, comment, or reply.
+        </p>
       )}
 
-      <hr style={{ border: 0, borderTop: '1px solid #edeff1', margin: '18px 0 8px' }} />
+      <div style={{ marginTop: 12, fontSize: 13, fontWeight: 700, color: '#5b6a72' }}>
+        {totalCount} {totalCount === 1 ? 'Comment' : 'Comments'}
+      </div>
 
       {loading ? (
-        <p style={{ color: '#787c7e' }}>Loading discussion...</p>
+        <p className="muted">Loading discussion...</p>
       ) : comments.length === 0 ? (
-        <p style={{ color: '#787c7e' }}>No comments yet. Be the first to reply!</p>
+        <p className="muted">No comments yet. Be the first to reply!</p>
       ) : (
         comments.map((comment) => (
           <CommentItem
             key={comment._id}
             comment={comment}
             currentUserId={currentUserId}
+            isModerator={isModerator}
             onReply={handleReply}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onModerateRemove={onModerateRemove}
           />
         ))
       )}
-    </section>
+    </div>
   );
 }

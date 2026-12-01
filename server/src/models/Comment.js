@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 /**
- * Comment schema (Member 4).
+ * Comment schema (Member 4 + Member 2 soft-delete moderation fields).
  * Supports top-level comments (parentCommentId = null) and nested replies.
  */
 const commentSchema = new mongoose.Schema(
@@ -32,14 +32,23 @@ const commentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    removedAt: {
+      type: Date,
+      default: null,
+    },
+    removedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
 // Fast lookup of all comments belonging to a post, ordered oldest-first.
-commentSchema.index({ postId: 1, createdAt: 1 });
+commentSchema.index({ postId: 1, createdAt: 1, _id: 1 });
 
 // Fast lookup of direct child replies when deleting or validating threads.
 commentSchema.index({ parentCommentId: 1 });
 
-export const Comment = mongoose.model('Comment', commentSchema);
+export const Comment = mongoose.models.Comment || mongoose.model('Comment', commentSchema);

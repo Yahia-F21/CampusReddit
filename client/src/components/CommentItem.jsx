@@ -12,24 +12,29 @@ function formatRelativeTime(isoDate) {
 }
 
 /**
- * Recursive Reddit comment item (Member 4).
- * Renders its own content, inline reply/edit controls, and child replies recursively.
+ * Recursive Reddit comment item (Member 4 + Member 2 moderation integration).
+ * Moderated comments show `[removed by moderator]` while preserving nested replies.
  */
 export default function CommentItem({
   comment,
   currentUserId,
+  isModerator = false,
   onReply,
   onEdit,
   onDelete,
+  onModerateRemove,
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isReplying, setIsReplying] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
+  const isRemoved = Boolean(comment.removedAt);
   const authorObj = typeof comment.authorId === 'object' ? comment.authorId : null;
   const authorId = authorObj ? authorObj._id : comment.authorId;
   const authorName = authorObj?.username || 'student';
-  const isOwner = Boolean(currentUserId && String(authorId) === String(currentUserId));
+  const isOwner = Boolean(
+    !isRemoved && currentUserId && authorId && String(authorId) === String(currentUserId)
+  );
   const replies = comment.replies || [];
 
   async function handleReplySubmit(text) {
@@ -54,9 +59,15 @@ export default function CommentItem({
 
       <div className="comment-main">
         <div className="comment-header">
-          <span className="comment-author">u/{authorName}</span>
+          {isRemoved ? (
+            <span className="comment-author" style={{ color: '#787c7e' }}>
+              [removed]
+            </span>
+          ) : (
+            <span className="comment-author">u/{authorName}</span>
+          )}
           <span>· {formatRelativeTime(comment.createdAt)}</span>
-          {comment.isEdited && <span>(edited)</span>}
+          {!isRemoved && comment.isEdited && <span>(edited)</span>}
           {collapsed && (
             <button type="button" className="action-link" onClick={() => setCollapsed(false)}>
               [+] Expand ({replies.length} {replies.length === 1 ? 'reply' : 'replies'})
@@ -66,7 +77,11 @@ export default function CommentItem({
 
         {!collapsed && (
           <>
-            {isEditing ? (
+            {isRemoved ? (
+              <div className="comment-text" style={{ color: '#787c7e', fontStyle: 'italic' }}>
+                [removed by moderator]
+              </div>
+            ) : isEditing ? (
               <div style={{ marginTop: 6 }}>
                 <CommentForm
                   initialValue={comment.content}
@@ -79,43 +94,54 @@ export default function CommentItem({
               <div className="comment-text">{comment.content}</div>
             )}
 
-            <div className="comment-actions">
-              {currentUserId && (
-                <button
-                  type="button"
-                  className="action-link"
-                  onClick={() => {
-                    setIsReplying((prev) => !prev);
-                    setIsEditing(false);
-                  }}
-                >
-                  Reply
-                </button>
-              )}
-              {isOwner && (
-                <>
+            {!isRemoved && (
+              <div className="comment-actions">
+                {currentUserId && (
                   <button
                     type="button"
                     className="action-link"
                     onClick={() => {
-                      setIsEditing((prev) => !prev);
-                      setIsReplying(false);
+                      setIsReplying((prev) => !prev);
+                      setIsEditing(false);
                     }}
                   >
-                    Edit
+                    Reply
                   </button>
+                )}
+                {isOwner && (
+                  <>
+                    <button
+                      type="button"
+                      className="action-link"
+                      onClick={() => {
+                        setIsEditing((prev) => !prev);
+                        setIsReplying(false);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="action-link danger"
+                      onClick={() => onDelete(comment._id)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
+                {isModerator && onModerateRemove && (
                   <button
                     type="button"
                     className="action-link danger"
-                    onClick={() => onDelete(comment._id)}
+                    onClick={() => onModerateRemove(comment._id)}
                   >
-                    Delete
+                    Remove (Mod)
                   </button>
-                </>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
-            {isReplying && (
+            {isReplying && !isRemoved && (
               <div style={{ marginTop: 8 }}>
                 <CommentForm
                   placeholder={`Reply to u/${authorName}...`}
@@ -131,9 +157,11 @@ export default function CommentItem({
                 key={child._id}
                 comment={child}
                 currentUserId={currentUserId}
+                isModerator={isModerator}
                 onReply={onReply}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                onModerateRemove={onModerateRemove}
               />
             ))}
           </>

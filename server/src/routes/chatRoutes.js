@@ -9,11 +9,9 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-router.use(requireAuth);
-
-router.get('/conversations', getConversations);
-router.post('/conversations', startConversation);
-router.get('/conversations/:id/messages', listMessages);
-router.post('/conversations/:id/messages', postMessage);
+router.get('/conversations', requireAuth, getConversations);
+router.post('/conversations', requireAuth, startConversation);
+router.get('/conversations/:id/messages', requireAuth, listMessages);
+router.post('/conversations/:id/messages', requireAuth, postMessage);
 
 export default router;

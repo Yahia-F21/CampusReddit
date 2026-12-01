@@ -69,7 +69,7 @@ export async function castVote({ postId, userId, value }) {
   assertValidVoteInput(postId, userId, value);
 
   return runInTransaction(async (session) => {
-    const post = await Post.findById(postId).session(session);
+    const post = await Post.findOne({ _id: postId, removedAt: null }).session(session);
     if (!post) {
       throw new AppError('Post not found', 404);
     }
@@ -98,8 +98,8 @@ export async function castVote({ postId, userId, value }) {
       await Vote.create([{ userId, postId, value }], { session });
     }
 
-    const updatedPost = await Post.findByIdAndUpdate(
-      postId,
+    const updatedPost = await Post.findOneAndUpdate(
+      { _id: postId, removedAt: null },
       { $inc: { score: delta } },
       { new: true, session }
     );

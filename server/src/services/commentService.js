@@ -28,6 +28,21 @@ export function buildCommentTree(flatComments) {
   return roots;
 }
 
+function redactIfRemoved(comment) {
+  if (!comment.removedAt) return comment;
+  return {
+    _id: comment._id,
+    postId: comment.postId,
+    parentCommentId: comment.parentCommentId,
+    authorId: null,
+    content: '[removed by moderator]',
+    isEdited: false,
+    removedAt: comment.removedAt,
+    createdAt: comment.createdAt,
+    updatedAt: comment.updatedAt,
+  };
+}
+
 /**
  * GET /api/posts/:id/comments
  * Fetch all comments for a post and return them as a nested tree plus totalCount.
@@ -35,20 +50,22 @@ export function buildCommentTree(flatComments) {
 export async function getCommentsByPost(postId) {
   assertValidObjectId(postId, 'post ID');
 
-  const postExists = await Post.exists({ _id: postId });
+  const postExists = await Post.exists({ _id: postId, removedAt: null });
   if (!postExists) {
     throw new AppError('Post not found', 404);
   }
 
   const flatComments = await Comment.find({ postId })
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: 1, _id: 1 })
     .populate('authorId', 'username')
     .lean();
 
+  const sanitized = flatComments.map(redactIfRemoved);
+
   return {
     postId: String(postId),
-    totalCount: flatComments.length,
-    comments: buildCommentTree(flatComments),
+    totalCount: sanitized.length,
+    comments: buildCommentTree(sanitized),
   };
 }
 
@@ -61,7 +78,7 @@ export async function createComment({ postId, userId, content, parentCommentId =
   assertValidObjectId(userId, 'user ID');
   const trimmedContent = parseRequiredText(content, 'Comment content', 5000);
 
-  const postExists = await Post.exists({ _id: postId });
+  const postExists = await Post.exists({ _id: postId, removedAt: null });
   if (!postExists) {
     throw new AppError('Post not found', 404);
   }
@@ -75,6 +92,9 @@ export async function createComment({ postId, userId, content, parentCommentId =
     }
     if (String(parent.postId) !== String(postId)) {
       throw new AppError('Parent comment does not belong to this post', 400);
+    }
+    if (parent.removedAt) {
+      throw new AppError('Cannot reply to a removed comment', 400);
     }
     normalizedParentId = parent._id;
   }
@@ -103,7 +123,7 @@ export async function updateComment({ commentId, userId, content }) {
   const trimmedContent = parseRequiredText(content, 'Comment content', 5000);
 
   const comment = await Comment.findById(commentId);
-  if (!comment) {
+  if (!comment || comment.removedAt) {
     throw new AppError('Comment not found', 404);
   }
 
@@ -160,7 +180,7 @@ export async function deleteOwnedComment({ commentId, userId }) {
   assertValidObjectId(userId, 'user ID');
 
   const comment = await Comment.findById(commentId).lean();
-  if (!comment) {
+  if (!comment || comment.removedAt) {
     throw new AppError('Comment not found', 404);
   }
 

@@ -2,8 +2,8 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
 /**
- * Shared credential verifier used by both Express HTTP middleware and Socket.IO handshake.
- * Returns the authenticated user's string ID, or null if unauthorized.
+ * Shared credential verifier used by Express middleware and Socket.IO handshake.
+ * Returns `{ userId, error }` where `userId` is a validated string ObjectId.
  */
 export function resolveAuthenticatedUserId({ authorizationHeader, rawToken, devUserId }) {
   const token =
@@ -35,11 +35,35 @@ export function resolveAuthenticatedUserId({ authorizationHeader, rawToken, devU
 }
 
 /**
- * Authentication middleware matching Member 1's contract.
- * Attaches `req.user = { id }` when a valid JWT is provided.
- * Supports an explicit dev/test stub header when ALLOW_DEV_AUTH_STUB=true.
+ * Strict authentication middleware (Member 1 contract).
  */
 export function requireAuth(req, res, next) {
+  const { userId, error } = resolveAuthenticatedUserId({
+    authorizationHeader: req.headers.authorization,
+    devUserId: req.headers['x-dev-user-id'],
+  });
+
+  if (!userId) {
+    return res.status(401).json({ message: error });
+  }
+
+  req.user = { id: userId };
+  return next();
+}
+
+/**
+ * Optional authentication middleware for public community reads (Member 2 contract).
+ * Sets `req.user` when valid credentials are sent; leaves it unset for guests.
+ */
+export function optionalAuth(req, res, next) {
+  const hasBearer = Boolean(req.headers.authorization);
+  const hasDevHeader =
+    process.env.ALLOW_DEV_AUTH_STUB === 'true' && Boolean(req.headers['x-dev-user-id']);
+
+  if (!hasBearer && !hasDevHeader) {
+    return next();
+  }
+
   const { userId, error } = resolveAuthenticatedUserId({
     authorizationHeader: req.headers.authorization,
     devUserId: req.headers['x-dev-user-id'],

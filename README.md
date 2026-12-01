@@ -1,48 +1,40 @@
-# CampusReddit — Member 2
+# CampusReddit — Integrated Team Repository (Members 2 & 4)
 
-Full-stack community management module for the Fall 2026 Web Development project. Covers requirements 3, 4, 6 and 14. This is an independent development/demo package, not the entire team's Reddit clone.
+Full-stack CampusReddit platform built with **React + Vite** (`client/`) and **Express + Mongoose + Socket.IO** (`server/`).
 
-## Start here (Windows / VS Code)
+## Implemented Modules
 
-1. Extract the ZIP. Open the `CampusReddit_Member2` folder in VS Code. Install Node.js 20+ (22 LTS is suitable) if needed.
-2. In a PowerShell terminal, start the backend:
+- **Member 2 (Communities & Moderation):** Create/list/detail communities, join/leave memberships (`unique (userId, communityId)`), community feeds (`New`/`Top` sorting & pagination), and creator-only soft-delete moderation (`removedAt`/`removedBy`).
+- **Member 4 (Voting, Discussions & Private Chat Bonus):**
+  - Concurrency-safe voting (`PUT /api/posts/:id/vote`) with MongoDB replica-set transactions, unique `(userId, postId)` compound index, delta updates (`+1`/`-1`/`0`), and jittered conflict retries.
+  - Nested comment threads (`GET/POST /api/posts/:id/comments`, `PATCH/DELETE /api/comments/:id`) with `O(N)` tree building, cross-post parent validation, `403` ownership checks, BFS cascade deletion, and `[removed by moderator]` placeholder preservation.
+  - Real-time 1-on-1 Private Chat (`GET/POST /api/conversations`, `GET/POST /api/conversations/:id/messages`) powered by authenticated Socket.IO events (`message:new`, `typing:start`/`stop`).
+
+## Running Locally
+
+1. Copy `server/.env.example` to `server/.env` and set your MongoDB Atlas replica-set `MONGODB_URI`.
+2. Start the backend (`http://localhost:5000`):
+   ```powershell
+   cd server
+   npm install
+   npm run dev
+   ```
+3. Start the frontend (`http://localhost:5173`):
+   ```powershell
+   cd client
+   npm install
+   npm run dev
+   ```
+4. Open:
+   - **App:** `http://localhost:5173`
+   - **Swagger UI:** `http://localhost:5000/api-docs`
+   - **Health Check:** `http://localhost:5000/api/health`
+
+## Automated Tests
 
 ```powershell
-cd backend
-Copy-Item .env.example .env
-npm.cmd install
-npm.cmd run dev
+cd server
+npm test
 ```
 
-3. Open a second terminal at the project root and start the frontend:
-
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
-```
-
-4. Open http://localhost:5173. Swagger: http://localhost:5000/api-docs. Health: http://localhost:5000/api/health.
-
-The default demo uses an in-memory database. No MongoDB account or API key is needed. Restart the backend to reset all demo changes. Two account options are provided in the top bar. They are simulated users, NOT registration/login functionality. Do not expose this demo server to the public internet.
-
-## Use a real database (recommended for the final demonstration)
-
-Install and start MongoDB Community Server, or use a MongoDB Atlas cluster. In `backend/.env`, change `DATA_MODE=memory` to `DATA_MODE=mongo`. Set `MONGODB_URI` to a working connection string (the example points to local MongoDB). Keep `DEMO_MODE=true` only for an isolated local demo. Restart the backend. A fresh dedicated database is seeded with two communities and example posts/comments; subsequent restarts preserve changes. To reset, use a new dedicated demo database. Never seed the team's production database or share connection credentials.
-
-## Test
-
-```powershell
-cd backend
-npm.cmd test
-```
-
-Node's built-in test runner verifies the same service logic used by the backend against the memory repository. It requires no npm dependencies. 14 tests passed during preparation; see `docs/test-results.txt`. With a freshly started local demo backend, run `node test-http.mjs` in a separate terminal inside `backend` for HTTP smoke checks. Restart the memory server after the smoke test to restore fixtures.
-
-## Study and integration
-
-Open `docs/STUDY_GUIDE.html` in your browser. The Markdown source is `docs/STUDY_GUIDE.md`. `docs/schema.svg` is the module's database diagram. `docs/openapi.json` is the Swagger definition. Read `docs/INTEGRATION.md` with the team before merging.
-
-## Verification limits
-
-The 14 dependency-free tests and JavaScript/JSX parse checks passed in the preparation environment. npm registry access was unavailable, so Express HTTP startup, Vite build, browser interaction and MongoDB execution were not verified here. Run the commands above and the HTTP smoke test on your laptop. The package is not a public deployment and is not the final team deliverable. No real login, creating posts, voting or writing comments is implemented by this member.
+Runs 5 Vitest + Supertest integration suites (`community`, `vote`, `comment`, `chat`, and cross-member `integration`) against a real in-memory WiredTiger MongoDB replica set (`mongodb-memory-server`).
