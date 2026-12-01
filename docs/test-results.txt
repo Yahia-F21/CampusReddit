@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: create community, creator is moderator and automatic member
+ok 1 - create community, creator is moderator and automatic member
+  ---
+  duration_ms: 1.41204
+  type: 'test'
+  ...
+# Subtest: invalid names/descriptions return 400
+ok 2 - invalid names/descriptions return 400
+  ---
+  duration_ms: 0.615364
+  type: 'test'
+  ...
+# Subtest: community names are case-insensitively unique
+ok 3 - community names are case-insensitively unique
+  ---
+  duration_ms: 0.162744
+  type: 'test'
+  ...
+# Subtest: duplicate simultaneous joins create only one membership
+ok 4 - duplicate simultaneous joins create only one membership
+  ---
+  duration_ms: 1.581445
+  type: 'test'
+  ...
+# Subtest: leave is idempotent and joined list updates
+ok 5 - leave is idempotent and joined list updates
+  ---
+  duration_ms: 6.995784
+  type: 'test'
+  ...
+# Subtest: creator remains moderator after leaving
+ok 6 - creator remains moderator after leaving
+  ---
+  duration_ms: 0.158809
+  type: 'test'
+  ...
+# Subtest: missing or malformed community ID
+ok 7 - missing or malformed community ID
+  ---
+  duration_ms: 0.224798
+  type: 'test'
+  ...
+# Subtest: community-only posts, sorting and pagination
+ok 8 - community-only posts, sorting and pagination
+  ---
+  duration_ms: 0.406371
+  type: 'test'
+  ...
+# Subtest: invalid feed queries rejected
+ok 9 - invalid feed queries rejected
+  ---
+  duration_ms: 0.468073
+  type: 'test'
+  ...
+# Subtest: ordinary member cannot moderate posts or comments
+ok 10 - ordinary member cannot moderate posts or comments
+  ---
+  duration_ms: 0.567942
+  type: 'test'
+  ...
+# Subtest: creator can remove post; hidden from feed and comment endpoint
+ok 11 - creator can remove post; hidden from feed and comment endpoint
+  ---
+  duration_ms: 1.044598
+  type: 'test'
+  ...
+# Subtest: creator cannot remove another community post or comment
+ok 12 - creator cannot remove another community post or comment
+  ---
+  duration_ms: 0.183726
+  type: 'test'
+  ...
+# Subtest: remove comment without destroying its nested replies
+ok 13 - remove comment without destroying its nested replies
+  ---
+  duration_ms: 0.22657
+  type: 'test'
+  ...
+# Subtest: unsupported moderation type is rejected
+ok 14 - unsupported moderation type is rejected
+  ---
+  duration_ms: 0.148193
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.177127

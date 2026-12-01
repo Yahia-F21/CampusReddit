@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CampusReddit Member 2 Study Guide</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#23343d;background:#f5f7f8;margin:0}main{max-width:1000px;margin:25px auto;background:white;padding:clamp(16px,4vw,52px);border:1px solid #dce3e7;border-radius:16px}h1{line-height:1.15;color:#b83a0b;font-size:2.4rem}h2{margin-top:2.3rem;border-bottom:1px solid #dce3e7;padding-bottom:.3rem;font-size:1.45rem}h3{font-size:1.1rem}table{border-collapse:collapse;width:100%;font-size:.9rem;overflow-wrap:anywhere}th,td{padding:10px;border-bottom:1px solid #dce3e7;text-align:left;vertical-align:top}th{background:#274757;color:white}tr:nth-child(even){background:#f7f9fa}pre{padding:16px;overflow:auto;background:#eff3f5;border-radius:8px}code{font-size:.88em;overflow-wrap:anywhere}img{max-width:100%;height:auto}button{border:0;background:#b83a0b;color:white;border-radius:8px;padding:10px 15px;font:inherit;cursor:pointer}@media print{body{background:white}main{border:0;margin:0;padding:0}button{display:none}h2{break-after:avoid}tr{break-inside:avoid}}</style><main><button onclick="window.print()">Print / Save as PDF</button><h1>Member 2 · Full-stack study guide</h1>
+<p>CampusReddit | Communities, memberships and moderation</p>
+<h2>1. Your scope</h2>
+<p>The assignment requires creating a community (#3), joining/leaving (#4), viewing community posts (#6) and creator-only moderation (#14). Community sorting and pagination are shared with Member 3 (#12). The UI should resemble Reddit. This starter implements both sides of these features. It includes sample accounts, posts and comments to let you practice without waiting for the other three members. Demo authentication, sample post cards and comment previews are not a replacement for their modules.</p>
+<p>Real-life example: a student creates <code>r/WebDevelopment</code>, classmates join and view discussions, and the creator removes spam. An ordinary member must not be able to moderate even if they manually call the API.</p>
+<h2>2. Start the project</h2>
+<p>Read the root README. Use two VS Code terminals. Backend: <code>cd backend</code>, <code>Copy-Item .env.example .env</code>, <code>npm.cmd install</code>, <code>npm.cmd run dev</code>. Frontend: <code>cd frontend</code>, <code>npm.cmd install</code>, <code>npm.cmd run dev</code>. Open <code>http://localhost:5173</code>. Swagger: <code>http://localhost:5000/api-docs</code>. Start in memory mode, then switch to a dedicated MongoDB database to demonstrate persistence. <code>npm.cmd</code> avoids PowerShell script policy errors. The backend must stay running while you use the frontend.</p>
+<h2>3. Understand the database first</h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NjAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgODYwIDQzMCI+PHJlY3Qgd2lkdGg9Ijg2MCIgaGVpZ2h0PSI0MzAiIHJ4PSIxOCIgZmlsbD0iI2Y2ZjhmYSIvPjxzdHlsZT50ZXh0e2ZvbnQtZmFtaWx5OkFyaWFsLHNhbnMtc2VyaWY7ZmlsbDojMjYzNzQ0O2ZvbnQtc2l6ZToxNHB4fS50aXRsZXtmb250LXNpemU6MjFweDtmb250LXdlaWdodDpib2xkfS5oZWFke2ZpbGw6d2hpdGU7Zm9udC13ZWlnaHQ6Ym9sZDtmb250LXNpemU6MTVweH0uc3Vie2ZvbnQtc2l6ZToxMnB4O2ZpbGw6IzU1NjU3Mn0ubGluZXtzdHJva2U6IzZiODI5MDtzdHJva2Utd2lkdGg6MjtmaWxsOm5vbmV9PC9zdHlsZT48dGV4dCB4PSIyOCIgeT0iMzQiIGNsYXNzPSJ0aXRsZSI+Q29tbXVuaXR5IG1vZHVsZSDigKIgZGF0YWJhc2UgcmVsYXRpb25zaGlwczwvdGV4dD48ZyBjbGFzcz0ibGluZSI+PHBhdGggZD0iTTIwNSAxMDAgSDMzNSIvPjxwYXRoIGQ9Ik0yMDUgMTU1IEgyNjMgVjI2MCBIMzM1Ii8+PHBhdGggZD0iTTQ0MCAxODAgVjIzMCIvPjxwYXRoIGQ9Ik01NDUgMTE1IEg2NDAiLz48cGF0aCBkPSJNNzQwIDE4NSBWMjMwIi8+PHBhdGggZD0iTTg0MCAyODQgSDg1MiBWMzUwIEg4NDAiLz48L2c+PGc+PHJlY3QgeD0iMjgiIHk9IjY1IiB3aWR0aD0iMTc3IiBoZWlnaHQ9IjExNSIgcng9IjgiIGZpbGw9IndoaXRlIiBzdHJva2U9IiNhOGI4YzEiLz48cmVjdCB4PSIyOCIgeT0iNjUiIHdpZHRoPSIxNzciIGhlaWdodD0iMjgiIHJ4PSI3IiBmaWxsPSIjMzE1ODZiIi8+PHRleHQgeD0iNDAiIHk9Ijg1IiBjbGFzcz0iaGVhZCI+VXNlcnMgwrcgTWVtYmVyIDE8L3RleHQ+PHRleHQgeD0iNDAiIHk9IjExMiI+UEsgX2lkPC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIxMzMiPnVzZXJuYW1lPC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIxNTQiPmVtYWlsPC90ZXh0PjwvZz48Zz48cmVjdCB4PSIzMzUiIHk9IjY1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjExNSIgcng9IjgiIGZpbGw9IndoaXRlIiBzdHJva2U9IiNhOGI4YzEiLz48cmVjdCB4PSIzMzUiIHk9IjY1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjI4IiByeD0iNyIgZmlsbD0iI2I4M2EwYiIvPjx0ZXh0IHg9IjM0NyIgeT0iODUiIGNsYXNzPSJoZWFkIj5Db21tdW5pdGllcyDCtyBNZW1iZXIgMjwvdGV4dD48dGV4dCB4PSIzNDciIHk9IjExMiI+UEsgX2lkIOKAoiB1bmlxdWUgc2x1ZzwvdGV4dD48dGV4dCB4PSIzNDciIHk9IjEzMyI+RksgY3JlYXRvcklkIOKGkiBVc2VyczwvdGV4dD48dGV4dCB4PSIzNDciIHk9IjE1NCI+bmFtZSwgZGVzY3JpcHRpb248L3RleHQ+PC9nPjxnPjxyZWN0IHg9IjMzNSIgeT0iMjMwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjEyMyIgcng9IjgiIGZpbGw9IndoaXRlIiBzdHJva2U9IiNhOGI4YzEiLz48cmVjdCB4PSIzMzUiIHk9IjIzMCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIyOCIgcng9IjciIGZpbGw9IiNiODNhMGIiLz48dGV4dCB4PSIzNDciIHk9IjI1MCIgY2xhc3M9ImhlYWQiPk1lbWJlcnNoaXBzIMK3IE1lbWJlciAyPC90ZXh0Pjx0ZXh0IHg9IjM0NyIgeT0iMjc3Ij5QSyBfaWQ8L3RleHQ+PHRleHQgeD0iMzQ3IiB5PSIyOTgiPkZLIHVzZXJJZCDihpIgVXNlcnM8L3RleHQ+PHRleHQgeD0iMzQ3IiB5PSIzMTkiPkZLIGNvbW11bml0eUlkIOKGkiBDb21tdW5pdGllczwvdGV4dD48dGV4dCB4PSIzNDciIHk9IjM0MCIgY2xhc3M9InN1YiI+VW5pcXVlICh1c2VySWQsIGNvbW11bml0eUlkKTwvdGV4dD48L2c+PGc+PHJlY3QgeD0iNjQwIiB5PSI2NSIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjYThiOGMxIi8+PHJlY3QgeD0iNjQwIiB5PSI2NSIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyOCIgcng9IjciIGZpbGw9IiMzMTU4NmIiLz48dGV4dCB4PSI2NTIiIHk9Ijg1IiBjbGFzcz0iaGVhZCI+UG9zdHMgwrcgTWVtYmVyIDM8L3RleHQ+PHRleHQgeD0iNjUyIiB5PSIxMTIiPlBLIF9pZDwvdGV4dD48dGV4dCB4PSI2NTIiIHk9IjEzMyI+RksgY29tbXVuaXR5SWQsIGF1dGhvcklkPC90ZXh0Pjx0ZXh0IHg9IjY1MiIgeT0iMTU0Ij50aXRsZSwgY29udGVudCwgc2NvcmU8L3RleHQ+PHRleHQgeD0iNjUyIiB5PSIxNzUiIGNsYXNzPSJzdWIiPnJlbW92ZWRBdCwgcmVtb3ZlZEJ5PC90ZXh0PjwvZz48Zz48cmVjdCB4PSI2NDAiIHk9IjIzMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMzUiIHJ4PSI4IiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjYThiOGMxIi8+PHJlY3QgeD0iNjQwIiB5PSIyMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMjgiIHJ4PSI3IiBmaWxsPSIjMzE1ODZiIi8+PHRleHQgeD0iNjUyIiB5PSIyNTAiIGNsYXNzPSJoZWFkIj5Db21tZW50cyDCtyBNZW1iZXIgNDwvdGV4dD48dGV4dCB4PSI2NTIiIHk9IjI3NyI+UEsgX2lkPC90ZXh0Pjx0ZXh0IHg9IjY1MiIgeT0iMjk4Ij5GSyBwb3N0SWQsIGF1dGhvcklkPC90ZXh0Pjx0ZXh0IHg9IjY1MiIgeT0iMzE5Ij5GSyBwYXJlbnRDb21tZW50SWQ8L3RleHQ+PHRleHQgeD0iNjUyIiB5PSIzNDAiPmNvbnRlbnQ8L3RleHQ+PHRleHQgeD0iNjUyIiB5PSIzNTciIGNsYXNzPSJzdWIiPnJlbW92ZWRBdCwgcmVtb3ZlZEJ5PC90ZXh0PjwvZz48ZyBjbGFzcz0ic3ViIj48dGV4dCB4PSIyMTMiIHk9IjkyIj4xIGNyZWF0b3Ig4oaSIG1hbnk8L3RleHQ+PHRleHQgeD0iMjcwIiB5PSIyNTEiPjEg4oaSIG1hbnk8L3RleHQ+PHRleHQgeD0iNDQ3IiB5PSIyMDUiPjEg4oaSIG1hbnk8L3RleHQ+PHRleHQgeD0iNTUyIiB5PSIxMDYiPjEg4oaSIG1hbnk8L3RleHQ+PHRleHQgeD0iNzQ4IiB5PSIyMTEiPjEg4oaSIG1hbnk8L3RleHQ+PC9nPjx0ZXh0IHg9IjI4IiB5PSIzOTkiIGNsYXNzPSJzdWIiPk1lbWJlcnNoaXBzIGxpbmsgdXNlcnMgYW5kIGNvbW11bml0aWVzLiBQb3N0L2NvbW1lbnQgYXV0aG9ySWQgYWxzbyByZWZlcmVuY2VzIFVzZXJzIChub3QgZHJhd24pLjwvdGV4dD48L3N2Zz4K" alt="Member 2 schema" /></p>
+<table>
+<thead>
+<tr>
+  <th>Collection</th>
+  <th>Key fields</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Communities</td>
+  <td><code>_id</code>, <code>name</code>, <code>slug</code>, <code>description</code>, <code>creatorId</code>, timestamps</td>
+  <td>One record per community. creatorId identifies its moderator.</td>
+</tr>
+<tr>
+  <td>Memberships</td>
+  <td><code>_id</code>, <code>communityId</code>, <code>userId</code>, timestamps</td>
+  <td>One record for a user's membership in a community.</td>
+</tr>
+<tr>
+  <td>Users (Member 1)</td>
+  <td><code>_id</code>, username, etc.</td>
+  <td>User account identity.</td>
+</tr>
+<tr>
+  <td>Posts (Member 3)</td>
+  <td><code>_id</code>, <code>communityId</code>, <code>authorId</code>, title, content, score, <code>removedAt</code>, <code>removedBy</code></td>
+  <td>Posts linked to a community.</td>
+</tr>
+<tr>
+  <td>Comments (Member 4)</td>
+  <td><code>_id</code>, <code>postId</code>, <code>authorId</code>, <code>parentCommentId</code>, content, <code>removedAt</code>, <code>removedBy</code></td>
+  <td>Comments linked to a post; optional parent links a reply.</td>
+</tr>
+</tbody>
+</table>
+<p>One user can join many communities and one community can have many users (many-to-many). A Membership is the linking record. A community has one creator and many posts (one-to-many). One post has many comments. <code>parentCommentId</code> allows a comment to reference another comment. MongoDB stores documents; an ObjectId identifies one document. A <code>ref</code> describes a relationship but does not automatically enforce foreign keys. Our service explicitly checks community existence and scope.</p>
+<p>The most important index is:</p>
+<pre><code class="language-js">schema.index({ userId: 1, communityId: 1 }, { unique: true });
+</code></pre>
+<p>This unique compound index means the pair of values cannot appear twice. A user can join different communities and different users can join one community; only a duplicate pair is forbidden. <code>slug</code> is the lowercased community name and is separately unique. This prevents <code>WebDevelopment</code> and <code>webdevelopment</code> from becoming two different communities.</p>
+<h2>4. Backend architecture and every file</h2>
+<table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>backend/package.json</code></td>
+  <td>Dependencies and npm scripts: start, dev, test. Express serves HTTP, mongoose talks to MongoDB, jsonwebtoken validates JWTs, cors allows frontend requests, dotenv loads environment variables, swagger-ui-express displays API docs.</td>
+</tr>
+<tr>
+  <td><code>backend/.env.example</code></td>
+  <td>Example settings. Copy to <code>.env</code>. Choose memory or mongo mode, demo mode, port, secret and URI. Never commit real <code>.env</code> credentials.</td>
+</tr>
+<tr>
+  <td><code>backend/src/server.js</code></td>
+  <td>Entry point. Reads configuration, connects Mongo if selected, constructs repository and service, creates Express app, enables JSON and CORS, mounts routes and Swagger, handles errors, listens on port 5000.</td>
+</tr>
+<tr>
+  <td><code>models/Community.js</code></td>
+  <td>Mongoose community schema, validation and unique slug.</td>
+</tr>
+<tr>
+  <td><code>models/Membership.js</code></td>
+  <td>Membership schema with unique compound index.</td>
+</tr>
+<tr>
+  <td><code>models/DemoContent.js</code></td>
+  <td>Standalone Post and Comment schemas. Replace with Member 3/4 models during integration.</td>
+</tr>
+<tr>
+  <td><code>repositories/fixtures.js</code></td>
+  <td>Fixed demo user IDs, communities, posts and comments; test data only.</td>
+</tr>
+<tr>
+  <td><code>repositories/memory.js</code></td>
+  <td>Stores demo records in arrays. Same operations as Mongo repository. All changes disappear on restart.</td>
+</tr>
+<tr>
+  <td><code>repositories/mongo.js</code></td>
+  <td>Actual MongoDB queries, indexes, upserts, count, pagination and soft deletion.</td>
+</tr>
+<tr>
+  <td><code>services/communityService.js</code></td>
+  <td>Your main business logic: validates data, checks existence and role, calculates returned membership state, checks moderation scope.</td>
+</tr>
+<tr>
+  <td><code>middleware/auth.js</code></td>
+  <td>Reads Authorization header, verifies JWT signature/expiration and puts validated ID into <code>req.user.id</code>. Real account authentication belongs to Member 1.</td>
+</tr>
+<tr>
+  <td><code>routes/communities.js</code></td>
+  <td>Maps URLs and HTTP methods to service functions; returns JSON and appropriate HTTP codes. The route handlers serve as thin controllers.</td>
+</tr>
+<tr>
+  <td><code>backend/test/community.test.js</code></td>
+  <td>14 independent service tests using the memory repository.</td>
+</tr>
+<tr>
+  <td><code>backend/test-http.mjs</code></td>
+  <td>Optional smoke test using real HTTP against a fresh local demo server.</td>
+</tr>
+</tbody>
+</table>
+<p>Read the backend in this order: schemas → <code>communityService.js</code> → <code>mongo.js</code> → <code>auth.js</code> → <code>communities.js</code> → <code>server.js</code>. <code>async</code> functions return promises. <code>await</code> waits for a database operation's result without blocking the event loop. <code>try/catch</code> handles errors. The repository separates database details from business logic: the service can run against arrays or MongoDB without rewriting authorization.</p>
+<h2>5. Create community (requirement 3)</h2>
+<p>Frontend: <code>CreateCommunity.jsx</code> controls form inputs using <code>useState</code>. The user enters name and description and submits; <code>e.preventDefault()</code> prevents a full page reload. <code>App.jsx</code> calls <code>api.create()</code>. <code>api.js</code> uses fetch with POST, JSON body and a Bearer token.</p>
+<p>Backend: <code>router.post('/', required, ...)</code> runs authentication then <code>service.create(req.body, req.user.id)</code>. The service validates name and description, lowercases the slug, assigns creatorId from the authenticated user, creates the record, joins the creator, then returns <code>201 Created</code> with community information. It never trusts a client-supplied creator ID. Duplicate MongoDB error code 11000 is mapped to HTTP 409 Conflict.</p>
+<pre><code class="language-json">{&quot;name&quot;:&quot;StudyGroups&quot;,&quot;description&quot;:&quot;A place to study together.&quot;}
+</code></pre>
+<p><code>view()</code> returns <code>memberCount</code>, <code>isMember</code> and <code>isModerator</code> along with the community. These are calculated rather than stored as independent counters/roles that can become inconsistent. React updates its state and selects the new community.</p>
+<h2>6. Join and leave (requirement 4)</h2>
+<p><code>PUT /api/communities/:id/membership</code> requests the desired state: joined. It identifies the user from the JWT and the community from the URL. <code>service.join()</code> checks existence; <code>repo.join()</code> uses a Mongo upsert:</p>
+<pre><code class="language-js">await Membership.updateOne(
+  { communityId: cid, userId: uid },
+  { $setOnInsert: { communityId: cid, userId: uid } },
+  { upsert: true }
+);
+</code></pre>
+<p>If the record already exists, the operation makes no change. If it doesn't exist, it creates it. The unique index prevents duplicate pairs even with concurrent requests; duplicate-key races are treated as already joined. The backend recounts members and returns updated state. React displays Leave and adds the community to the sidebar. This is idempotence: repeating a request has the same intended effect as doing it once.</p>
+<p><code>DELETE /api/communities/:id/membership</code> calls <code>deleteOne</code> with <strong>both</strong> IDs. It removes only the current user's membership, never the community itself. If no record exists, the user is already not a member. Moderator status is independent of membership; the creator remains moderator after leaving (our chosen policy).</p>
+<h2>7. View community posts (requirement 6)</h2>
+<p><code>GET /api/communities/:id/posts?sort=new&amp;page=1&amp;limit=5</code>. Backend checks the community exists and query values are allowed, then retrieves posts with <code>{communityId: cid, removedAt: null}</code>. The query filters out other communities and moderated posts.</p>
+<ul>
+<li>New: <code>.sort({createdAt:-1,_id:-1})</code>.</li>
+<li>Top: <code>.sort({score:-1,createdAt:-1,_id:-1})</code>.</li>
+<li>Pagination: <code>.skip((page-1)*limit).limit(limit)</code>.</li>
+</ul>
+<p>For page 2 and limit 5, skip the first 5 records, then return up to 5. Total pages is <code>Math.ceil(total / limit)</code>. <code>_id</code> is the final tie-breaker for deterministic ordering among equal values. Offset pagination may shift if new content arrives; acceptable for this starter. The UI resets to page 1 when sorting changes, and fetches again when community, sort, page or moderation revision changes. Member 3 will provide the real posts and shared feed logic.</p>
+<h2>8. Moderation (requirement 14 — most important discussion topic)</h2>
+<p>Authentication answers <strong>who are you?</strong> Authorization answers <strong>are you allowed to do this?</strong> A JWT is verified, not just decoded. Backend reads creatorId from the stored community and compares it with the authenticated ID. Use <code>String()</code> for comparison because Mongo ObjectIds are objects.</p>
+<pre><code class="language-js">if (String(c.creatorId) !== String(uid)) {
+  throw new HttpError(403, 'Only the community creator can moderate this community');
+}
+</code></pre>
+<p>A frontend button is not security. Someone could send a DELETE request manually through Swagger. Backend permission checks are essential. The endpoint is <code>DELETE /api/communities/:id/moderation/:type/:itemId</code> where type is <code>post</code> or <code>comment</code>.</p>
+<p>For a post: the database update matches <code>_id</code>, <code>communityId</code> and <code>removedAt:null</code>. If the post belongs to another community, the match fails and returns 404. For a comment: look up the comment, find its parent post, confirm that post belongs to the selected community, then remove the comment by ID and post ID. Normal users receive 403 even if they are members. Missing/removed/cross-community items return 404. Invalid type or malformed ID returns 400.</p>
+<p>We use <strong>soft deletion</strong>, setting <code>removedAt</code> and <code>removedBy</code>. Removed posts no longer appear in the feed. Removed comments become <code>[removed by moderator]</code> placeholders and their replies remain connected. All other team endpoints must enforce the same visibility rule. This avoids broken reply chains and dangling references; physical deletion is an alternative only if related data is cleaned up consistently.</p>
+<h2>9. Frontend architecture and every file</h2>
+<table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>frontend/package.json</code></td>
+  <td>React, React DOM and Vite; scripts dev/build/preview.</td>
+</tr>
+<tr>
+  <td><code>frontend/.env.example</code></td>
+  <td>Optional API base URL. Default <code>http://localhost:5000/api</code>.</td>
+</tr>
+<tr>
+  <td><code>frontend/index.html</code></td>
+  <td>HTML shell with root element.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/main.jsx</code></td>
+  <td>React entry point. Mounts App into root and loads CSS.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/App.jsx</code></td>
+  <td>Main UI and shared state, selects communities, demo account switching, creates community, updates memberships, refreshes after moderation.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/api.js</code></td>
+  <td>Fetch helper: sends HTTP method, JSON and token, checks <code>res.ok</code>, converts response to JSON and throws errors for failed requests.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/components/Sidebar.jsx</code></td>
+  <td>Shows joined communities and explore list, create button. Uses <code>.filter(c =&gt; c.isMember)</code> and <code>.map()</code> to display rows.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/components/CreateCommunity.jsx</code></td>
+  <td>Controlled name/description form, validation and loading/error states.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/components/CommunityPage.jsx</code></td>
+  <td>Community banner, Join/Leave, sorted paginated post list and moderator actions; nested Comments preview component.</td>
+</tr>
+<tr>
+  <td><code>frontend/src/styles.css</code></td>
+  <td>Layout, colors, cards, buttons, responsive widths, focus and error states.</td>
+</tr>
+<tr>
+  <td><code>.gitignore</code></td>
+  <td>Excludes node_modules, private env files and dist.</td>
+</tr>
+<tr>
+  <td><code>docs/openapi.json</code></td>
+  <td>API specification (Swagger).</td>
+</tr>
+<tr>
+  <td><code>docs/schema.svg</code></td>
+  <td>Database schema diagram.</td>
+</tr>
+<tr>
+  <td><code>docs/INTEGRATION.md</code></td>
+  <td>Exact team integration contracts and known limitations.</td>
+</tr>
+</tbody>
+</table>
+<p>React essentials: a component is a function returning JSX; props are information/functions passed from parent to child; state changes trigger re-render. <code>useState</code> stores selected community, account, forms, list and flags. <code>useEffect</code> fetches external data when its dependencies change. AbortController cancels stale feed/list/comment requests. <code>key</code> identifies list rows and resets community page state when selected account/community changes. <code>{condition &amp;&amp; &lt;button&gt;…&lt;/button&gt;}</code> conditionally displays controls. <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code> handle events. <code>setRevision(r =&gt; r+1)</code> triggers a refetch after moderation. These are the key React concepts to explain.</p>
+<h2>10. APIs to memorize and test</h2>
+<table>
+<thead>
+<tr>
+  <th>Method + URL</th>
+  <th>Purpose</th>
+  <th>Auth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>GET <code>/api/communities</code></td>
+  <td>List public communities + membership flags</td>
+  <td>Optional</td>
+</tr>
+<tr>
+  <td>POST <code>/api/communities</code></td>
+  <td>Create</td>
+  <td>Required</td>
+</tr>
+<tr>
+  <td>GET <code>/api/communities/:id</code></td>
+  <td>View details</td>
+  <td>Optional</td>
+</tr>
+<tr>
+  <td>PUT <code>/api/communities/:id/membership</code></td>
+  <td>Join</td>
+  <td>Required</td>
+</tr>
+<tr>
+  <td>DELETE <code>/api/communities/:id/membership</code></td>
+  <td>Leave</td>
+  <td>Required</td>
+</tr>
+<tr>
+  <td>GET <code>/api/communities/:id/posts</code></td>
+  <td>Community posts, sort and page</td>
+  <td>Optional</td>
+</tr>
+<tr>
+  <td>DELETE <code>/api/communities/:id/moderation/:type/:itemId</code></td>
+  <td>Creator-only remove</td>
+  <td>Required</td>
+</tr>
+</tbody>
+</table>
+<p>Status codes: 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized (no/invalid authentication), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict, 500 Internal Server Error. Swagger displays the request structure, URL parameters, Bearer authorization and possible responses; it does not implement the logic.</p>
+<h3>Swagger walkthrough</h3>
+<ol>
+<li>Open <code>/api-docs</code>. Expand <code>POST /api/demo/login</code>, select Try it out, send <code>{&quot;userId&quot;:&quot;000000000000000000000001&quot;}</code>. Copy returned token. In Authorize, paste just the token and confirm. This is the demo owner.</li>
+<li>GET <code>/api/communities</code>. Copy the WebDevelopment ID <code>100000000000000000000001</code>. GET its posts and note the example spam post ID <code>200000000000000000000002</code>.</li>
+<li>Use POST <code>/api/communities</code> with a new name/description. Expect 201, <code>isMember:true</code>, <code>isModerator:true</code>. Try the same name: 409.</li>
+<li>Login again using student ID <code>000000000000000000000002</code>, replace the token in Authorize. Join WebDevelopment using PUT membership; repeat, count stays the same. DELETE membership leaves.</li>
+<li>With student token, DELETE moderation for the spam post: expect 403. Replace token with owner token: 200. GET posts again: spam is absent. Use a fresh demo backend if the post has already been removed.</li>
+<li>To test comment removal, use comment ID <code>300000000000000000000001</code>, type <code>comment</code>, same WebDevelopment ID and owner token. The demo comment read endpoint for post <code>200000000000000000000001</code> returns a placeholder and preserves the reply.</li>
+</ol>
+<h2>11. Live demonstration checklist</h2>
+<table>
+<thead>
+<tr>
+  <th>Action</th>
+  <th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Guest opens site</td>
+  <td>Can browse; cannot create/join/moderate.</td>
+</tr>
+<tr>
+  <td>Student account creates StudyGroups</td>
+  <td>New community appears; creator is moderator and member.</td>
+</tr>
+<tr>
+  <td>Student joins WebDevelopment</td>
+  <td>Join changes to Leave; membership count increases once.</td>
+</tr>
+<tr>
+  <td>Repeat join in Swagger</td>
+  <td>No duplicate membership.</td>
+</tr>
+<tr>
+  <td>Leave</td>
+  <td>Count decreases and community disappears from joined section.</td>
+</tr>
+<tr>
+  <td>Select WebDevelopment, change New/Top</td>
+  <td>Only its active posts; correct ordering.</td>
+</tr>
+<tr>
+  <td>Student attempts moderation via Swagger</td>
+  <td>403, even if they joined.</td>
+</tr>
+<tr>
+  <td>Owner removes spam post</td>
+  <td>Removed from feed.</td>
+</tr>
+<tr>
+  <td>Owner removes a parent comment</td>
+  <td>Placeholder remains; nested reply still appears.</td>
+</tr>
+<tr>
+  <td>Owner tries CampusLife post through WebDevelopment route</td>
+  <td>404; another community cannot be moderated.</td>
+</tr>
+<tr>
+  <td>Stop/restart Mongo mode</td>
+  <td>Data persists (unlike memory mode).</td>
+</tr>
+</tbody>
+</table>
+<p>The 14 service tests were executed successfully. HTTP smoke checks and browser/Mongo verification still need local execution; see README. For the final project use real team authentication, real posts/comments, a shared database and integrated UI. No separate real-world deployment was created.</p>
+<h2>12. Discussion questions with answers</h2>
+<p><strong>Q1. What is your role?</strong> I implemented community creation, joining/leaving, community post viewing and creator moderation from React UI through Express APIs to MongoDB.</p>
+<p><strong>Q2. Why two collections?</strong> Communities represent groups; memberships represent the many-to-many relationship between users and groups. It allows unique membership pairs and efficient queries.</p>
+<p><strong>Q3. How do you prevent duplicate communities?</strong> Lowercase the name to slug, then enforce a unique index; map duplicate-key errors to 409.</p>
+<p><strong>Q4. What happens on Join?</strong> Frontend PUT → auth middleware → validate community → upsert membership → count members → return JSON → update React state.</p>
+<p><strong>Q5. Why PUT for joining?</strong> It sets a desired membership state. Repeating it does not create extra memberships. DELETE removes that state.</p>
+<p><strong>Q6. How do you prevent simultaneous duplicate joins?</strong> Compound unique index in MongoDB, plus upsert and handling duplicate-key error. Service tests exercise repeated joins; Mongo concurrency needs live testing.</p>
+<p><strong>Q7. What if someone changes userId in the body?</strong> We ignore body userId for ownership. The server gets user identity from the verified JWT.</p>
+<p><strong>Q8. Why is hiding the Remove button not enough?</strong> Attackers can bypass UI and call APIs. The backend checks creatorId against authenticated user ID every time.</p>
+<p><strong>Q9. Can moderators remove posts from another community?</strong> No. The update is scoped to the selected community, and comments are checked through their parent post.</p>
+<p><strong>Q10. Why not store isModerator in Memberships?</strong> The brief identifies the creator as moderator. Compare creatorId directly; it remains one authoritative value.</p>
+<p><strong>Q11. Why 401 vs 403?</strong> 401 is missing or invalid authentication; 403 is a recognized user lacking permissions.</p>
+<p><strong>Q12. Why soft delete?</strong> Preserve data relationships and nested replies while preventing removed content from appearing in public endpoints.</p>
+<p><strong>Q13. How does a nested comment work?</strong> Each reply references its parent comment ID. React finds children and renders recursively. Member 4 owns comment creation and validation; our preview displays them and moderation preserves that relation.</p>
+<p><strong>Q14. Why use repository and service layers?</strong> Repository contains persistence queries; service holds validation and business rules. Both memory/Mongo adapters can use the same logic; independent tests become easy.</p>
+<p><strong>Q15. How do pagination and sorting work?</strong> Filter by community and active status, sort by date/score with tie-breaker, skip <code>(page-1)*limit</code> and limit results; count total pages.</p>
+<p><strong>Q16. What is middleware?</strong> A function between request and route handler. It can validate auth, attach user identity, continue via <code>next()</code>, or reject errors.</p>
+<p><strong>Q17. What is CORS?</strong> Browser cross-origin policy. Express allows frontend origin to call backend on another port. It is not authentication.</p>
+<p><strong>Q18. Why use async/await?</strong> Database and HTTP operations are asynchronous. Await gives their results in readable sequential code while Node can handle other work.</p>
+<p><strong>Q19. How do React state and effects work?</strong> State stores UI data; setState triggers render. Effects retrieve data on dependency changes. The returned community flags determine buttons and sidebar.</p>
+<p><strong>Q20. What is the most important test?</strong> Ordinary member cannot remove content; creator can only remove content in their own community. Also show duplicate joins do not inflate counts.</p>
+<p><strong>Q21. What happens if MongoDB is down?</strong> Backend startup fails if unable to connect; runtime errors are returned as 500. Memory demo works independently. In a production project handle connection/retry and operational monitoring.</p>
+<p><strong>Q22. What is not your responsibility?</strong> Registration/login, real post creation and editing, full comment writing and voting, AI summaries and chat; those belong to the other members. Our fixture/preview code is temporary for development.</p>
+<h2>13. How to study effectively</h2>
+<p>First run the app and complete the demonstration without reading code. Next read the models, service, repository and routes; follow one Create and one Join request through all files. Then explain moderation in your own words and prove 403 in Swagger. Read the React components and follow state updates. Finally run the tests and practice the questions without looking. Don't memorize all lines; understand the reason behind each important operation.</p>
+<p>Source: Web Development Fall 26 Project, page 1 (requirements), page 4 (deliverables), page 5 (individual discussion); Reddit_Project_Distribution.html (Member 2 allocation). Implementation choices such as soft deletion, creator auto-join, public read, demo accounts and memory mode were selected for this starter, not prescribed by the teacher.</p>
+</main></html>
