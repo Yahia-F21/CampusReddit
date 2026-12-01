@@ -1,0 +1,18 @@
+# Integrating Member 2 into the team's CampusReddit
+
+Keep one React app, one Express app, one MongoDB database and one GitHub repository. Use a feature branch, e.g. `feature/communities`. This package has extra standalone demonstration plumbing, which should not be copied blindly.
+
+| With | Agree on |
+|---|---|
+| Member 1 | User `_id` is a Mongo ObjectId; JWT subject (`sub`) contains its string representation. Middleware sets `req.user.id` to the validated ID; real registration/login replaces demo routes and account selector. Protect/verify active accounts according to the shared authentication contract. |
+| Member 3 | Posts have `communityId`, `authorId`, `title`, `content`, `score`, `createdAt`, and optional `removedAt`/`removedBy`. Reuse feed queries, PostCard, sorting/pagination and deletion logic. All read, update, vote and AI summary endpoints must treat removed posts as unavailable. |
+| Member 4 | Comments have `postId`, `authorId`, `parentCommentId`, `content`, `removedAt`, `removedBy`. Reuse the real comment endpoint and thread component. Removed comments show placeholders without original content/author, preserving replies. Reject new replies to removed comments if that is the agreed policy. Voting must reject removed posts. |
+
+1. Copy Community.js and Membership.js into the shared models folder; use the shared User, Post and Comment models instead of DemoContent.js. Register model indexes before serving traffic.
+2. Merge repository operations and service into the shared backend. Refactor `mongoRepository` to delegate post reads and moderation deletes to the shared feed and deletion services; do not register duplicate models or routes. This demo uses logical deletion (`removedAt`/`removedBy`) so records, votes and comment relations remain intact. If the team prefers hard deletion, coordinate cascade cleanup/transactions instead. Don't mix the two policies.
+3. Mount the community router under `/api/communities`. Adapt auth middleware to the real Member 1 implementation (optional auth for reads, required for writes). Never accept creatorId or userId from an untrusted body for ownership checks. Disable/delete demo login and fixture routes; use a strong private JWT secret. The standalone package does not implement real account lookup.
+4. Adapt `api.js`, Sidebar, CreateCommunity and CommunityPage to shared routes/auth context. Use Member 3/4's actual post card and comment controls. Keep moderation buttons based on `isModerator`; backend remains authoritative. Remove the demo account selector and demo labels.
+5. Merge `openapi.json` community operations into the central Swagger document; omit demo-only endpoints. Include schema diagram and actual member contributions in the final repository.
+6. Test with real accounts and the shared database: create a community, join/leave, read posts, deny nonmoderator deletion, deny cross-community removal, remove post/comment and verify they cannot leak through any other endpoint. Test concurrent joins on MongoDB. Validate UI/HTTP and Vite build before submission.
+
+Implementation decisions: public community reads; creator automatically joins and remains moderator even if they leave; case-insensitive unique names; memberships are separate documents; moderation is soft deletion. These decisions are consistent with the brief but are not separately mandated. Community creation and initial membership are separate writes in this starter; if atomic creation is required, wrap both in a MongoDB transaction (replica set required) or implement compensating recovery. At large scale, list communities with pagination and batch membership/count queries rather than per-community queries. These are known extension points, not claims of completed integration.
