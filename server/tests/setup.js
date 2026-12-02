@@ -1,14 +1,15 @@
-import jwt from 'jsonwebtoken';
-import { MongoMemoryReplSet } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
-import { Comment } from '../src/models/Comment.js';
-import { Community } from '../src/models/Community.js';
-import { Conversation } from '../src/models/Conversation.js';
-import { Membership } from '../src/models/Membership.js';
-import { Message } from '../src/models/Message.js';
-import { Post } from '../src/models/Post.js';
-import { User } from '../src/models/User.js';
-import { Vote } from '../src/models/Vote.js';
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
+const mongoose = require('mongoose');
+const Comment = require('../models/Comment');
+const Community = require('../models/Community');
+const Conversation = require('../models/Conversation');
+const Membership = require('../models/Membership');
+const Message = require('../models/Message');
+const Post = require('../models/Post');
+const User = require('../models/User');
+const Vote = require('../models/Vote');
 
 let replSet = null;
 
@@ -16,9 +17,8 @@ let replSet = null;
  * Boot an in-memory MongoDB replica set (required for multi-document transactions)
  * and ensure all schema indexes across Members 1-4 are built.
  */
-export async function setupTestDB() {
+async function setupTestDB() {
   process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_campusreddit';
-  process.env.ALLOW_DEV_AUTH_STUB = 'true';
 
   replSet = await MongoMemoryReplSet.create({
     replSet: { count: 1, storageEngine: 'wiredTiger' },
@@ -37,7 +37,7 @@ export async function setupTestDB() {
   ]);
 }
 
-export async function clearTestDB() {
+async function clearTestDB() {
   await Promise.all([
     Message.deleteMany({}),
     Conversation.deleteMany({}),
@@ -50,7 +50,7 @@ export async function clearTestDB() {
   ]);
 }
 
-export async function teardownTestDB() {
+async function teardownTestDB() {
   await mongoose.disconnect();
   if (replSet) {
     await replSet.stop();
@@ -58,27 +58,30 @@ export async function teardownTestDB() {
   }
 }
 
-export async function createTestUser(username) {
+async function createTestUser(username) {
+  const password = await bcrypt.hash('password123', 4);
   return User.create({
     username,
     email: `${username.toLowerCase()}@campus.edu`,
-    passwordHash: 'hashed_password_stub',
+    password,
     bio: `${username} bio`,
+    role: 'user',
   });
 }
 
-export async function createTestCommunity(creatorId, name = 'WebDevelopment') {
+async function createTestCommunity(creatorId, name = 'WebDevelopment') {
   const community = await Community.create({
     name,
     slug: name.toLowerCase(),
     description: `${name} description`,
     creatorId,
+    membersCount: 1,
   });
   await Membership.create({ userId: creatorId, communityId: community._id });
   return community;
 }
 
-export async function createTestPost(
+async function createTestPost(
   authorId,
   title = 'REST API Study Notes',
   communityId = new mongoose.Types.ObjectId(),
@@ -93,9 +96,21 @@ export async function createTestPost(
   });
 }
 
-export function authHeaderFor(userId) {
-  const token = jwt.sign({ id: String(userId), sub: String(userId) }, process.env.JWT_SECRET, {
-    expiresIn: '1h',
-  });
+function authHeaderFor(userId) {
+  const token = jwt.sign(
+    { id: String(userId), sub: String(userId) },
+    process.env.JWT_SECRET,
+    { expiresIn: '1h' }
+  );
   return `Bearer ${token}`;
 }
+
+module.exports = {
+  setupTestDB,
+  clearTestDB,
+  teardownTestDB,
+  createTestUser,
+  createTestCommunity,
+  createTestPost,
+  authHeaderFor,
+};

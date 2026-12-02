@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../src/app.js';
-import { Comment } from '../src/models/Comment.js';
+import app from '../app.js';
+import Comment from '../models/Comment.js';
 import {
   authHeaderFor,
   clearTestDB,
@@ -30,6 +30,7 @@ describe('Member 2 · Communities, Membership & Moderation (Integrated MongoDB)'
     expect(res.body.isModerator).toBe(true);
     expect(res.body.isMember).toBe(true);
     expect(res.body.memberCount).toBe(1);
+    expect(res.body.membersCount).toBe(1);
   });
 
   it('rejects invalid community names/descriptions (400) and duplicate case-insensitive names (409)', async () => {
@@ -94,7 +95,7 @@ describe('Member 2 · Communities, Membership & Moderation (Integrated MongoDB)'
     expect(ownerLeft.body.isModerator).toBe(true);
   });
 
-  it('sorts and paginates community posts cleanly and rejects invalid queries', async () => {
+  it('creates, sorts, and paginates community posts cleanly and rejects invalid queries', async () => {
     const owner = await createTestUser('owner');
     const web = await createTestCommunity(owner._id, 'WebDevelopment');
     const p1 = await createTestPost(owner._id, 'Older Top Post', web._id, 12);
@@ -111,6 +112,13 @@ describe('Member 2 · Communities, Membership & Moderation (Integrated MongoDB)'
 
     const badSort = await request(app).get(`/api/communities/${web._id}/posts?sort=weird`);
     expect(badSort.status).toBe(400);
+
+    const createdPostRes = await request(app)
+      .post(`/api/communities/${web._id}/posts`)
+      .set('Authorization', authHeaderFor(owner._id))
+      .send({ title: 'Brand New Post', content: 'Hello world' });
+    expect(createdPostRes.status).toBe(201);
+    expect(createdPostRes.body.post.title).toBe('Brand New Post');
   });
 
   it('enforces creator-only moderation, cross-community isolation, and soft-deletes posts/comments', async () => {
@@ -129,19 +137,16 @@ describe('Member 2 · Communities, Membership & Moderation (Integrated MongoDB)'
       content: 'Inappropriate root comment',
     });
 
-    // Non-moderator blocked (403)
     const nonMod = await request(app)
       .delete(`/api/communities/${web._id}/moderation/post/${post._id}`)
       .set('Authorization', authHeaderFor(student._id));
     expect(nonMod.status).toBe(403);
 
-    // Cross-community moderation blocked (404)
     const crossMod = await request(app)
       .delete(`/api/communities/${web._id}/moderation/post/${otherPost._id}`)
       .set('Authorization', authHeaderFor(owner._id));
     expect(crossMod.status).toBe(404);
 
-    // Moderator soft-deletes comment and post
     const modComment = await request(app)
       .delete(`/api/communities/${web._id}/moderation/comment/${rootComment._id}`)
       .set('Authorization', authHeaderFor(owner._id));

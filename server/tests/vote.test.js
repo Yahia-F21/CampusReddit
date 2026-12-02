@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../src/app.js';
-import { Post } from '../src/models/Post.js';
-import { Vote } from '../src/models/Vote.js';
-import { deleteVotesByPostId } from '../src/services/voteService.js';
+import app from '../app.js';
+import Post from '../models/Post.js';
+import Vote from '../models/Vote.js';
+import { deleteVotesByPostId } from '../services/voteService.js';
 import {
   authHeaderFor,
   clearTestDB,
@@ -136,8 +136,8 @@ describe('Member 4 · Voting API & Concurrency', () => {
   });
 
   it('deletes all votes for a post via shared deleteVotesByPostId helper', async () => {
-    const u1 = await createTestUser('u1');
-    const u2 = await createTestUser('u2');
+    const u1 = await createTestUser('voter_one');
+    const u2 = await createTestUser('voter_two');
     const post = await createTestPost(u1._id);
 
     await request(app).put(`/api/posts/${post._id}/vote`).set('Authorization', authHeaderFor(u1._id)).send({ value: 1 });
