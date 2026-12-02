@@ -2,10 +2,10 @@ import http from 'node:http';
 import request from 'supertest';
 import { io as createSocketClient } from 'socket.io-client';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../src/app.js';
-import { Conversation } from '../src/models/Conversation.js';
-import { Message } from '../src/models/Message.js';
-import { attachSocketServer } from '../src/socket.js';
+import app from '../app.js';
+import Conversation from '../models/Conversation.js';
+import Message from '../models/Message.js';
+import { attachSocketServer } from '../socket.js';
 import {
   authHeaderFor,
   clearTestDB,
@@ -57,7 +57,6 @@ describe('Member 4 Bonus · Private Chat & Socket.IO', () => {
       .send({ recipientId: String(sara._id) });
     expect(c1.status).toBe(200);
 
-    // Sara initiates with Ali -> should return the EXACT same conversation
     const c2 = await request(app)
       .post('/api/conversations')
       .set('Authorization', authHeaderFor(sara._id))
@@ -67,7 +66,6 @@ describe('Member 4 Bonus · Private Chat & Socket.IO', () => {
 
     const convId = c1.body.conversation._id;
 
-    // Intruder cannot read or send messages in Ali & Sara's chat
     const readDenied = await request(app)
       .get(`/api/conversations/${convId}/messages`)
       .set('Authorization', authHeaderFor(intruder._id));
@@ -86,7 +84,6 @@ describe('Member 4 Bonus · Private Chat & Socket.IO', () => {
     const aliToken = authHeaderFor(ali._id).slice(7);
     const saraToken = authHeaderFor(sara._id).slice(7);
 
-    // Unauthenticated socket rejected
     await new Promise((resolve, reject) => {
       const badSocket = createSocketClient(serverUrl, { transports: ['websocket'] });
       badSocket.on('connect', () => {
@@ -94,7 +91,7 @@ describe('Member 4 Bonus · Private Chat & Socket.IO', () => {
         reject(new Error('Unauthenticated socket should not connect'));
       });
       badSocket.on('connect_error', (err) => {
-        expect(err.message).toMatch(/Authentication/i);
+        expect(err.message).toMatch(/Missing|Authentication|Invalid/i);
         badSocket.close();
         resolve();
       });

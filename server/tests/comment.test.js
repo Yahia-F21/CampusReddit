@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../src/app.js';
-import { Comment } from '../src/models/Comment.js';
-import { deleteCommentsByPostId, deleteCommentSubtree } from '../src/services/commentService.js';
+import app from '../app.js';
+import Comment from '../models/Comment.js';
+import { deleteCommentsByPostId, deleteCommentSubtree } from '../services/commentService.js';
 import {
   authHeaderFor,
   clearTestDB,
