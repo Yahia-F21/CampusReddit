@@ -1,1 +1,163 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430"><rect width="860" height="430" rx="18" fill="#f6f8fa"/><style>text{font-family:Arial,sans-serif;fill:#263744;font-size:14px}.title{font-size:21px;font-weight:bold}.head{fill:white;font-weight:bold;font-size:15px}.sub{font-size:12px;fill:#556572}.line{stroke:#6b8290;stroke-width:2;fill:none}</style><text x="28" y="34" class="title">Community module • database relationships</text><g class="line"><path d="M205 100 H335"/><path d="M205 155 H263 V260 H335"/><path d="M440 180 V230"/><path d="M545 115 H640"/><path d="M740 185 V230"/><path d="M840 284 H852 V350 H840"/></g><g><rect x="28" y="65" width="177" height="115" rx="8" fill="white" stroke="#a8b8c1"/><rect x="28" y="65" width="177" height="28" rx="7" fill="#31586b"/><text x="40" y="85" class="head">Users · Member 1</text><text x="40" y="112">PK _id</text><text x="40" y="133">username</text><text x="40" y="154">email</text></g><g><rect x="335" y="65" width="210" height="115" rx="8" fill="white" stroke="#a8b8c1"/><rect x="335" y="65" width="210" height="28" rx="7" fill="#b83a0b"/><text x="347" y="85" class="head">Communities · Member 2</text><text x="347" y="112">PK _id • unique slug</text><text x="347" y="133">FK creatorId → Users</text><text x="347" y="154">name, description</text></g><g><rect x="335" y="230" width="210" height="123" rx="8" fill="white" stroke="#a8b8c1"/><rect x="335" y="230" width="210" height="28" rx="7" fill="#b83a0b"/><text x="347" y="250" class="head">Memberships · Member 2</text><text x="347" y="277">PK _id</text><text x="347" y="298">FK userId → Users</text><text x="347" y="319">FK communityId → Communities</text><text x="347" y="340" class="sub">Unique (userId, communityId)</text></g><g><rect x="640" y="65" width="200" height="120" rx="8" fill="white" stroke="#a8b8c1"/><rect x="640" y="65" width="200" height="28" rx="7" fill="#31586b"/><text x="652" y="85" class="head">Posts · Member 3</text><text x="652" y="112">PK _id</text><text x="652" y="133">FK communityId, authorId</text><text x="652" y="154">title, content, score</text><text x="652" y="175" class="sub">removedAt, removedBy</text></g><g><rect x="640" y="230" width="200" height="135" rx="8" fill="white" stroke="#a8b8c1"/><rect x="640" y="230" width="200" height="28" rx="7" fill="#31586b"/><text x="652" y="250" class="head">Comments · Member 4</text><text x="652" y="277">PK _id</text><text x="652" y="298">FK postId, authorId</text><text x="652" y="319">FK parentCommentId</text><text x="652" y="340">content</text><text x="652" y="357" class="sub">removedAt, removedBy</text></g><g class="sub"><text x="213" y="92">1 creator → many</text><text x="270" y="251">1 → many</text><text x="447" y="205">1 → many</text><text x="552" y="106">1 → many</text><text x="748" y="211">1 → many</text></g><text x="28" y="399" class="sub">Memberships link users and communities. Post/comment authorId also references Users (not drawn).</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="610" viewBox="0 0 1120 610">
+  <rect width="1120" height="610" rx="18" fill="#f4f6f8"/>
+  <style>
+    text { font-family: Arial, Segoe UI, sans-serif; fill: #182333; font-size: 13px; }
+    .title { font-size: 22px; font-weight: 700; fill: #172434; }
+    .subtitle { font-size: 13px; fill: #536174; }
+    .head { fill: #ffffff; font-weight: 700; font-size: 14px; }
+    .pk { font-weight: 700; fill: #172434; }
+    .idx { font-size: 11.5px; fill: #536174; font-style: italic; }
+    .rel { stroke: #64748b; stroke-width: 2; fill: none; }
+    .rel-label { font-size: 11px; fill: #475569; font-weight: 600; }
+    .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+  </style>
+
+  <!-- Title -->
+  <text x="32" y="38" class="title">CampusReddit — Database Schema Diagram (All 8 Collections)</text>
+  <text x="32" y="59" class="subtitle">MongoDB + Mongoose · Shared ObjectId references across Members 1, 2, 3 &amp; 4</text>
+
+  <!-- Relationship Lines -->
+  <g class="rel">
+    <!-- Users -> Communities (creatorId) -->
+    <path d="M 252 135 H 310"/>
+    <!-- Users -> Memberships (userId) -->
+    <path d="M 140 250 V 300 H 310"/>
+    <!-- Communities -> Memberships (communityId) -->
+    <path d="M 425 235 V 275"/>
+    <!-- Communities -> Posts (communityId) -->
+    <path d="M 540 135 H 595"/>
+    <!-- Users -> Posts (authorId) -->
+    <path d="M 252 100 H 280 V 74 H 710 V 88"/>
+    <!-- Posts -> Votes (postId) -->
+    <path d="M 825 135 H 875"/>
+    <!-- Posts -> Comments (postId) -->
+    <path d="M 710 262 V 295"/>
+    <!-- Comments -> Comments (parentCommentId self-ref) -->
+    <path d="M 825 385 H 852 V 450 H 825"/>
+    <!-- Users -> Conversations (participantIds) -->
+    <path d="M 105 250 V 415"/>
+    <!-- Conversations -> Messages (conversationId) -->
+    <path d="M 252 480 H 310"/>
+  </g>
+
+  <!-- Relationship Labels -->
+  <text x="260" y="128" class="rel-label">1:N</text>
+  <text x="433" y="259" class="rel-label">1:N</text>
+  <text x="548" y="128" class="rel-label">1:N</text>
+  <text x="833" y="128" class="rel-label">1:N</text>
+  <text x="718" y="283" class="rel-label">1:N</text>
+  <text x="832" y="422" class="rel-label">reply</text>
+  <text x="113" y="340" class="rel-label">M:N</text>
+  <text x="260" y="473" class="rel-label">1:N</text>
+
+  <!-- Users (Member 1) -->
+  <g transform="translate(32, 88)">
+    <rect width="220" height="162" rx="8" class="box"/>
+    <rect width="220" height="30" rx="8" fill="#1e3a5f"/>
+    <rect y="18" width="220" height="12" fill="#1e3a5f"/>
+    <text x="14" y="20" class="head">Users · Member 1</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">username : String (unique)</text>
+    <text x="14" y="92">email : String (unique)</text>
+    <text x="14" y="112">password : String (bcrypt)</text>
+    <text x="14" y="132">bio, avatar, role</text>
+    <text x="14" y="150" class="idx">createdAt, updatedAt</text>
+  </g>
+
+  <!-- Communities (Member 2) -->
+  <g transform="translate(310, 88)">
+    <rect width="230" height="147" rx="8" class="box"/>
+    <rect width="230" height="30" rx="8" fill="#c63b0b"/>
+    <rect y="18" width="230" height="12" fill="#c63b0b"/>
+    <text x="14" y="20" class="head">Communities · Member 2</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  creatorId → Users</text>
+    <text x="14" y="92">name, slug (unique)</text>
+    <text x="14" y="112">title, description, icon</text>
+    <text x="14" y="132" class="idx">membersCount, timestamps</text>
+  </g>
+
+  <!-- Memberships (Member 2) -->
+  <g transform="translate(310, 275)">
+    <rect width="230" height="114" rx="8" class="box"/>
+    <rect width="230" height="30" rx="8" fill="#c63b0b"/>
+    <rect y="18" width="230" height="12" fill="#c63b0b"/>
+    <text x="14" y="20" class="head">Memberships · Member 2</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  userId → Users</text>
+    <text x="14" y="92">FK  communityId → Communities</text>
+    <text x="14" y="106" class="idx">Unique (userId, communityId)</text>
+  </g>
+
+  <!-- Posts (Member 3) -->
+  <g transform="translate(595, 88)">
+    <rect width="230" height="174" rx="8" class="box"/>
+    <rect width="230" height="30" rx="8" fill="#0f766e"/>
+    <rect y="18" width="230" height="12" fill="#0f766e"/>
+    <text x="14" y="20" class="head">Posts · Member 3</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  authorId → Users</text>
+    <text x="14" y="92">FK  communityId → Communities</text>
+    <text x="14" y="112">title, content, score</text>
+    <text x="14" y="132">isEdited : Boolean</text>
+    <text x="14" y="150" class="idx">removedAt, removedBy (soft mod)</text>
+    <text x="14" y="166" class="idx">Indexes: (removedAt, createdAt/score)</text>
+  </g>
+
+  <!-- Votes (Member 4) -->
+  <g transform="translate(875, 88)">
+    <rect width="215" height="128" rx="8" class="box"/>
+    <rect width="215" height="30" rx="8" fill="#4f46e5"/>
+    <rect y="18" width="215" height="12" fill="#4f46e5"/>
+    <text x="14" y="20" class="head">Votes · Member 4</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  userId → Users</text>
+    <text x="14" y="92">FK  postId → Posts</text>
+    <text x="14" y="110">value : +1 | -1</text>
+    <text x="14" y="122" class="idx">Unique (userId, postId)</text>
+  </g>
+
+  <!-- Comments (Member 4) -->
+  <g transform="translate(595, 295)">
+    <rect width="230" height="176" rx="8" class="box"/>
+    <rect width="230" height="30" rx="8" fill="#4f46e5"/>
+    <rect y="18" width="230" height="12" fill="#4f46e5"/>
+    <text x="14" y="20" class="head">Comments · Member 4</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  authorId → Users</text>
+    <text x="14" y="92">FK  postId → Posts</text>
+    <text x="14" y="112">FK  parentCommentId → Comments</text>
+    <text x="14" y="132">content, isEdited</text>
+    <text x="14" y="150" class="idx">removedAt, removedBy (soft mod)</text>
+    <text x="14" y="166" class="idx">Indexes: (postId, createdAt)</text>
+  </g>
+
+  <!-- Conversations (Member 4 Bonus) -->
+  <g transform="translate(32, 415)">
+    <rect width="220" height="132" rx="8" class="box"/>
+    <rect width="220" height="30" rx="8" fill="#6d28d9"/>
+    <rect y="18" width="220" height="12" fill="#6d28d9"/>
+    <text x="14" y="20" class="head">Conversations · M4 Bonus</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  participantIds[] → Users</text>
+    <text x="14" y="92">participantsKey (unique)</text>
+    <text x="14" y="112">lastMessageText, lastMessageAt</text>
+    <text x="14" y="126" class="idx">createdAt, updatedAt</text>
+  </g>
+
+  <!-- Messages (Member 4 Bonus) -->
+  <g transform="translate(310, 415)">
+    <rect width="230" height="132" rx="8" class="box"/>
+    <rect width="230" height="30" rx="8" fill="#6d28d9"/>
+    <rect y="18" width="230" height="12" fill="#6d28d9"/>
+    <text x="14" y="20" class="head">Messages · M4 Bonus</text>
+    <text x="14" y="52" class="pk">PK  _id : ObjectId</text>
+    <text x="14" y="72">FK  conversationId → Conv.</text>
+    <text x="14" y="92">FK  senderId → Users</text>
+    <text x="14" y="112">content : String</text>
+    <text x="14" y="126" class="idx">Index: (conversationId, createdAt)</text>
+  </g>
+
+  <!-- Legend / Footer -->
+  <text x="32" y="582" class="subtitle">Note: Votes.userId, Comments.authorId, Posts.authorId and Messages.senderId all reference Users._id. Soft-deleted posts/comments keep removedAt &amp; removedBy for moderation integrity.</text>
+</svg>

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import * as communityService from '../services/communityService';
-import CommentSection from './CommentSection';
-import VoteControls from './VoteControls';
+import PostCard from './PostCard';
 
 export default function CommunityView({
   community,
@@ -94,6 +93,21 @@ export default function CommunityView({
     setResult((prev) => ({
       ...prev,
       items: prev.items.map((p) => (p._id === postId ? { ...p, score: newScore } : p)),
+    }));
+  }
+
+  function handlePostUpdated(updatedPost) {
+    setResult((prev) => ({
+      ...prev,
+      items: prev.items.map((p) => (p._id === updatedPost._id ? updatedPost : p)),
+    }));
+  }
+
+  function handlePostDeleted(postId) {
+    setResult((prev) => ({
+      ...prev,
+      items: prev.items.filter((p) => p._id !== postId),
+      total: Math.max(0, (prev.total || 0) - 1),
     }));
   }
 
@@ -262,67 +276,22 @@ export default function CommunityView({
       {loading ? (
         <p className="cr-muted">Loading posts...</p>
       ) : result.items.length ? (
-        result.items.map((post) => {
-          const isOpen = openPostIds.has(post._id);
-          const authorObj = typeof post.authorId === 'object' ? post.authorId : null;
-          const authorId = authorObj ? authorObj._id : post.authorId;
-          const authorName =
-            authorObj?.username || `Student ${String(post.authorId).slice(-4)}`;
-
-          return (
-            <article className="cr-panel cr-post-card" key={post._id}>
-              <VoteControls
-                postId={post._id}
-                initialScore={post.score}
-                onScoreChange={(score) => updateLocalScore(post._id, score)}
-              />
-              <div className="cr-post-body">
-                <div className="cr-post-meta">
-                  <strong>r/{community.name}</strong> · Posted by{' '}
-                  {authorId ? (
-                    <Link to={`/users/${authorId}`} className="cr-author-link">
-                      u/{authorName}
-                    </Link>
-                  ) : (
-                    <span>u/{authorName}</span>
-                  )}{' '}
-                  · {new Date(post.createdAt).toLocaleDateString()}
-                </div>
-                <h2 className="cr-post-title">{post.title}</h2>
-                {post.content && <p className="cr-post-content">{post.content}</p>}
-                <div className="cr-post-actions">
-                  <button
-                    type="button"
-                    className="cr-btn-secondary cr-small"
-                    onClick={() => toggleComments(post._id)}
-                  >
-                    {isOpen ? 'Hide comments' : 'View comments'}
-                  </button>
-                  {community.isModerator && (
-                    <button
-                      type="button"
-                      className="cr-btn-danger cr-small"
-                      disabled={working}
-                      onClick={() => handleModerate('post', post._id)}
-                    >
-                      Remove post (Mod)
-                    </button>
-                  )}
-                </div>
-
-                {isOpen && (
-                  <CommentSection
-                    postId={post._id}
-                    currentUserId={currentUserId}
-                    isModerator={community.isModerator}
-                    onModerateRemove={(commentId) => handleModerate('comment', commentId)}
-                    revision={revision}
-                  />
-                )}
-              </div>
-            </article>
-          );
-        })
+        result.items.map((post) => (
+          <PostCard
+            key={post._id}
+            post={post}
+            communityName={community.name}
+            currentUserId={currentUserId}
+            isModerator={community.isModerator}
+            commentsOpen={openPostIds.has(post._id)}
+            onToggleComments={() => toggleComments(post._id)}
+            onScoreChange={(score) => updateLocalScore(post._id, score)}
+            onUpdated={handlePostUpdated}
+            onDeleted={handlePostDeleted}
+            onModerateRemove={(type, id) => handleModerate(type, id)}
+            revision={revision}
+          />
+        ))
       ) : (
         <section className="cr-panel" style={{ padding: 20 }}>
           <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>No posts yet</h2>
