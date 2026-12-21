@@ -1,4 +1,5 @@
 const { Server } = require('socket.io');
+const { corsOriginValidator } = require('./config/cors');
 const { resolveAuthenticatedUser } = require('./middleware/authMiddleware');
 const { canJoinConversationRoom, sendPrivateMessage } = require('./services/chatService');
 const { emitMessageToParticipants } = require('./controllers/chatController');
@@ -9,7 +10,7 @@ const { emitMessageToParticipants } = require('./controllers/chatController');
 function attachSocketServer(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: corsOriginValidator,
       credentials: true,
     },
   });
