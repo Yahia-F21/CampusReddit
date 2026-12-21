@@ -2,6 +2,7 @@
  * Consolidated OpenAPI 3.0.3 specification combining:
  * - Member 1 (Accounts, Profiles & Search)
  * - Member 2 (Communities & Moderation)
+ * - Member 3 (Posts, Global Feed & AI Summarization)
  * - Member 4 (Voting, Nested Comments & Private Chat)
  */
 const swaggerSpec = {
@@ -10,7 +11,7 @@ const swaggerSpec = {
     title: 'CampusReddit — Integrated Platform API',
     version: '1.0.0',
     description:
-      'Accounts, profiles, search, communities, moderation, concurrency-safe voting, nested comment threads, and real-time private chat. Register or log in via /api/auth/login and paste the returned JWT in Authorize.',
+      'Accounts, profiles, search, communities, moderation, posts, global feed, AI post summarization, concurrency-safe voting, nested comment threads, and real-time private chat. Register or log in via /api/auth/login and paste the returned JWT in Authorize.',
   },
   tags: [
     { name: 'Auth', description: 'Account registration and JWT login (Member 1)' },
@@ -18,6 +19,8 @@ const swaggerSpec = {
     { name: 'Search', description: 'Search users and communities (Member 1)' },
     { name: 'Communities', description: 'Create, read, join, leave, and post in communities (Member 2)' },
     { name: 'Moderation', description: 'Community creator post & comment moderation (Member 2)' },
+    { name: 'Posts', description: 'Global feed, post detail, creation, editing & deletion (Member 3)' },
+    { name: 'AI', description: 'Server-side generative AI post summarization (Member 3)' },
     { name: 'Voting', description: 'Concurrency-safe post upvotes & downvotes (Member 4)' },
     { name: 'Comments', description: 'Nested post discussions & replies (Member 4)' },
     { name: 'Chat', description: 'Private 1-on-1 student messaging (Member 4)' },
@@ -314,6 +317,121 @@ const swaggerSpec = {
         },
       },
     },
+    '/api/posts': {
+      get: {
+        tags: ['Posts'],
+        summary: 'List global or filtered feed posts with sorting and pagination',
+        security: [{}, { bearerAuth: [] }],
+        parameters: [
+          { name: 'sort', in: 'query', required: false, schema: { type: 'string', enum: ['new', 'top'], default: 'new' } },
+          { name: 'page', in: 'query', required: false, schema: { type: 'integer', minimum: 1, maximum: 100000, default: 1 } },
+          { name: 'limit', in: 'query', required: false, schema: { type: 'integer', minimum: 1, maximum: 50, default: 10 } },
+          { name: 'communityId', in: 'query', required: false, schema: { type: 'string' } },
+          { name: 'joined', in: 'query', required: false, schema: { type: 'boolean', default: false } },
+        ],
+        responses: {
+          200: { description: 'Paginated feed posts', content: { 'application/json': { schema: { $ref: '#/components/schemas/PostPage' } } } },
+          400: { description: 'Invalid sort, page, limit, or communityId', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          404: { description: 'Community not found when communityId is specified' },
+        },
+      },
+      post: {
+        tags: ['Posts'],
+        summary: 'Create a new post in a community',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['communityId', 'title'],
+                properties: {
+                  communityId: { type: 'string' },
+                  title: { type: 'string', minLength: 1, maxLength: 200 },
+                  content: { type: 'string', maxLength: 10000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Created post', content: { 'application/json': { schema: { type: 'object', properties: { post: { $ref: '#/components/schemas/Post' } } } } } },
+          400: { description: 'Validation error' },
+          401: { description: 'Authentication required' },
+          404: { description: 'Community not found' },
+        },
+      },
+    },
+    '/api/posts/{id}': {
+      get: {
+        tags: ['Posts'],
+        summary: 'Get a single post by ID',
+        security: [{}, { bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Post detail', content: { 'application/json': { schema: { type: 'object', properties: { post: { $ref: '#/components/schemas/Post' } } } } } },
+          400: { description: 'Invalid post ID' },
+          404: { description: 'Post not found or removed by moderator' },
+        },
+      },
+      patch: {
+        tags: ['Posts'],
+        summary: 'Edit an owned post',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  title: { type: 'string', minLength: 1, maxLength: 200 },
+                  content: { type: 'string', maxLength: 10000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Updated post with isEdited=true', content: { 'application/json': { schema: { type: 'object', properties: { post: { $ref: '#/components/schemas/Post' } } } } } },
+          400: { description: 'Invalid payload or ID' },
+          401: { description: 'Authentication required' },
+          403: { description: 'Forbidden (not post author)' },
+          404: { description: 'Post not found' },
+        },
+      },
+      delete: {
+        tags: ['Posts'],
+        summary: 'Delete an owned post and clean up its votes and comments',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Post deleted' },
+          400: { description: 'Invalid post ID' },
+          401: { description: 'Authentication required' },
+          403: { description: 'Forbidden (not post author)' },
+          404: { description: 'Post not found' },
+        },
+      },
+    },
+    '/api/posts/{id}/summarize': {
+      post: {
+        tags: ['AI', 'Posts'],
+        summary: 'Generate a concise AI summary for a post',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Generated summary', content: { 'application/json': { schema: { $ref: '#/components/schemas/AISummary' } } } },
+          400: { description: 'Invalid post ID' },
+          401: { description: 'Authentication required' },
+          404: { description: 'Post not found or removed' },
+          502: { description: 'AI provider request failed or timed out' },
+          503: { description: 'AI API key not configured on server' },
+        },
+      },
+    },
     '/api/posts/{id}/vote': {
       put: {
         tags: ['Voting'],
@@ -537,23 +655,36 @@ const swaggerSpec = {
           message: { type: 'string' },
         },
       },
+      Post: {
+        type: 'object',
+        properties: {
+          _id: { type: 'string' },
+          communityId: { type: 'object' },
+          authorId: { type: 'object' },
+          title: { type: 'string' },
+          content: { type: 'string' },
+          score: { type: 'integer' },
+          commentCount: { type: 'integer' },
+          isEdited: { type: 'boolean' },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      AISummary: {
+        type: 'object',
+        properties: {
+          postId: { type: 'string' },
+          summary: { type: 'string' },
+          provider: { type: 'string', enum: ['gemini', 'openai'] },
+          model: { type: 'string' },
+        },
+      },
       PostPage: {
         type: 'object',
         properties: {
           items: {
             type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                _id: { type: 'string' },
-                communityId: { type: 'string' },
-                authorId: { type: 'object' },
-                title: { type: 'string' },
-                content: { type: 'string' },
-                score: { type: 'integer' },
-                createdAt: { type: 'string', format: 'date-time' },
-              },
-            },
+            items: { $ref: '#/components/schemas/Post' },
           },
           total: { type: 'integer' },
           page: { type: 'integer' },

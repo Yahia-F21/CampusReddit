@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const communityRoutes = require('./routes/communityRoutes');
+const postRoutes = require('./routes/postRoutes');
 const voteRoutes = require('./routes/voteRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const chatRoutes = require('./routes/chatRoutes');
@@ -33,6 +34,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/search', searchRoutes);
 
 app.use('/api', communityRoutes);
+app.use('/api', postRoutes);
 app.use('/api', voteRoutes);
 app.use('/api', commentRoutes);
 app.use('/api', chatRoutes);

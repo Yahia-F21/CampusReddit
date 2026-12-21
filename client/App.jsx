@@ -3,6 +3,8 @@ import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import CommunitiesPage from './pages/CommunitiesPage';
+import HomePage from './pages/HomePage';
+import PostDetailPage from './pages/PostDetailPage';
 import ChatPage from './pages/ChatPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -17,9 +19,10 @@ const App = () => {
         <div className="app-shell">
           <Navbar />
           <Routes>
-            <Route path="/" element={<CommunitiesPage />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/communities" element={<CommunitiesPage />} />
             <Route path="/communities/:id" element={<CommunitiesPage />} />
+            <Route path="/posts/:id" element={<PostDetailPage />} />
             <Route
               path="/chat"
               element={

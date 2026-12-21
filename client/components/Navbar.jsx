@@ -89,6 +89,14 @@ const Navbar = () => {
             to="/"
             end
             className={({ isActive }) =>
+              isActive ? 'nav-link nav-link-active' : 'nav-link'
+            }
+          >
+            Home
+          </NavLink>
+          <NavLink
+            to="/communities"
+            className={({ isActive }) =>
               isActive || location.pathname.startsWith('/communities')
                 ? 'nav-link nav-link-active'
                 : 'nav-link'

@@ -1,94 +1,60 @@
-TAP version 13
-# Subtest: create community, creator is moderator and automatic member
-ok 1 - create community, creator is moderator and automatic member
-  ---
-  duration_ms: 1.41204
-  type: 'test'
-  ...
-# Subtest: invalid names/descriptions return 400
-ok 2 - invalid names/descriptions return 400
-  ---
-  duration_ms: 0.615364
-  type: 'test'
-  ...
-# Subtest: community names are case-insensitively unique
-ok 3 - community names are case-insensitively unique
-  ---
-  duration_ms: 0.162744
-  type: 'test'
-  ...
-# Subtest: duplicate simultaneous joins create only one membership
-ok 4 - duplicate simultaneous joins create only one membership
-  ---
-  duration_ms: 1.581445
-  type: 'test'
-  ...
-# Subtest: leave is idempotent and joined list updates
-ok 5 - leave is idempotent and joined list updates
-  ---
-  duration_ms: 6.995784
-  type: 'test'
-  ...
-# Subtest: creator remains moderator after leaving
-ok 6 - creator remains moderator after leaving
-  ---
-  duration_ms: 0.158809
-  type: 'test'
-  ...
-# Subtest: missing or malformed community ID
-ok 7 - missing or malformed community ID
-  ---
-  duration_ms: 0.224798
-  type: 'test'
-  ...
-# Subtest: community-only posts, sorting and pagination
-ok 8 - community-only posts, sorting and pagination
-  ---
-  duration_ms: 0.406371
-  type: 'test'
-  ...
-# Subtest: invalid feed queries rejected
-ok 9 - invalid feed queries rejected
-  ---
-  duration_ms: 0.468073
-  type: 'test'
-  ...
-# Subtest: ordinary member cannot moderate posts or comments
-ok 10 - ordinary member cannot moderate posts or comments
-  ---
-  duration_ms: 0.567942
-  type: 'test'
-  ...
-# Subtest: creator can remove post; hidden from feed and comment endpoint
-ok 11 - creator can remove post; hidden from feed and comment endpoint
-  ---
-  duration_ms: 1.044598
-  type: 'test'
-  ...
-# Subtest: creator cannot remove another community post or comment
-ok 12 - creator cannot remove another community post or comment
-  ---
-  duration_ms: 0.183726
-  type: 'test'
-  ...
-# Subtest: remove comment without destroying its nested replies
-ok 13 - remove comment without destroying its nested replies
-  ---
-  duration_ms: 0.22657
-  type: 'test'
-  ...
-# Subtest: unsupported moderation type is rejected
-ok 14 - unsupported moderation type is rejected
-  ---
-  duration_ms: 0.148193
-  type: 'test'
-  ...
-1..14
-# tests 14
-# suites 0
-# pass 14
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 77.177127
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/AHash/OneDrive/Desktop/aaa/web/Project/CampusReddit/server[39m
+
+node.exe : [90mstderr[2m | tests/post.test.js[2m > [22m[2mMember 3 · Posts, Global Feed & AI Summarization[2m > 
+[22m[2mhandles POST /api/posts/:id/summarize auth, missing/removed, 503 unconfigured, 502 failure without leaking 
+keys, and Gemini/OpenAI success
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m.../OpenAI success:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39mAppError: AI summarization is not configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in 
+server/.env.
+    at summarizePostContent 
+[90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mservices\aiService.js:135:11[90m)[39m
+    at Object.summarizePost [90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mservices\pos
+tService.js:244:24[90m)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at async summarizePost [90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mcontrollers\p
+ostController.js:71:20[90m)[39m {
+  statusCode: [33m503[39m
+}
+
+[90mstderr[2m | tests/post.test.js[2m > [22m[2mMember 3 · Posts, Global Feed & AI Summarization[2m > 
+[22m[2mhandles POST /api/posts/:id/summarize auth, missing/removed, 503 unconfigured, 502 failure without leaking 
+keys, and Gemini/OpenAI success
+[22m[39mAppError: AI summarization service is currently unavailable. Please try again later.
+    at summarizePostContent 
+[90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mservices\aiService.js:176:11[90m)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at async Object.summarizePost [90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mservic
+es\postService.js:244:18[90m)[39m
+    at async summarizePost [90m(C:\Users\AHash\OneDrive\Desktop\aaa\web\Project\CampusReddit\server\[39mcontrollers\p
+ostController.js:71:20[90m)[39m {
+  statusCode: [33m502[39m
+}
+
+ [32m✓[39m tests/post.test.js [2m([22m[2m6 tests[22m[2m)[22m[33m 2005[2mms[22m[39m
+ [32m✓[39m tests/accountsSearch.test.js [2m([22m[2m1 test[22m[2m)[22m[33m 1967[2mms[22m[39m
+   [32m✓[39m Cross-Module Integration (Member 1 Accounts/Profiles/Search + Members 2 & 4) [2m(1)[22m
+     [33m[2m✓[22m[39m runs end-to-end flow from registration & login through communities, search, voting, comments, profile, and chat[33m 741[2mms[22m[39m
+ [32m✓[39m tests/chat.test.js [2m([22m[2m2 tests[22m[2m)[22m[33m 1276[2mms[22m[39m
+ [32m✓[39m tests/comment.test.js [2m([22m[2m4 tests[22m[2m)[22m[33m 1865[2mms[22m[39m
+ [32m✓[39m tests/community.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1998[2mms[22m[39m
+   [32m✓[39m Member 2 · Communities, Membership & Moderation (Integrated MongoDB) [2m(5)[22m
+     [33m[2m✓[22m[39m handles 20 concurrent joins cleanly, idempotent leave, and creator remains moderator[33m 380[2mms[22m[39m
+ [32m✓[39m tests/integration.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 1341[2mms[22m[39m
+ [32m✓[39m tests/vote.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 2139[2mms[22m[39m
+   [32m✓[39m Member 4 · Voting API & Concurrency [2m(5)[22m
+     [33m[2m✓[22m[39m maintains exact score when 15 different users vote simultaneously[33m 502[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m26 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 17:17:56
+[2m   Duration [22m 36.18s[2m (import 62%, tests 37%, transform 1%)[22m
+
+[2m    Isolate [22m [33m7 workers spawned[39m[2m · ~304ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.83s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+

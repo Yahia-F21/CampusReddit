@@ -1,6 +1,7 @@
 const { communityMongoRepo } = require('../repositories/communityMongoRepo');
+const postService = require('./postService');
 const { AppError } = require('../utils/AppError');
-const { assertValidObjectId, parseRequiredText } = require('../utils/validation');
+const { assertValidObjectId } = require('../utils/validation');
 
 const sameId = (a, b) => String(a) === String(b);
 
@@ -90,58 +91,24 @@ function createCommunityService(repo = communityMongoRepo) {
     },
 
     async createPost(cid, body, userId) {
-      const community = await getCommunityOrThrow(cid);
-      assertValidObjectId(userId, 'user ID');
-
-      const title = parseRequiredText(body?.title, 'Post title', 200);
-      let content = '';
-      if (body?.content !== undefined && body?.content !== null) {
-        if (typeof body.content !== 'string') {
-          throw new AppError('Post content must be a string', 400);
-        }
-        content = body.content.trim();
-        if (content.length > 10000) {
-          throw new AppError('Post content cannot exceed 10000 characters', 400);
-        }
-      }
-
-      const post = await repo.createPost({
-        authorId: userId,
-        communityId: community._id,
-        title,
-        content,
-        score: 0,
+      await getCommunityOrThrow(cid);
+      const post = await postService.createPost({
+        communityId: cid,
+        title: body?.title,
+        content: body?.content,
+        userId,
       });
-
       return { post };
     },
 
     async posts(cid, query = {}) {
       await getCommunityOrThrow(cid);
-      const sort = query.sort ?? 'new';
-      const page = Number(query.page ?? 1);
-      const limit = Number(query.limit ?? 10);
-
-      if (
-        !['new', 'top'].includes(sort) ||
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        page > 100000 ||
-        !Number.isSafeInteger(limit) ||
-        limit < 1 ||
-        limit > 50
-      ) {
-        throw new AppError('Invalid sort, page or limit', 400);
-      }
-
-      const { items, total } = await repo.listPosts(cid, { sort, page, limit });
-      return {
-        items,
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      };
+      return postService.listFeedPosts({
+        communityId: cid,
+        sort: query.sort ?? 'new',
+        page: Number(query.page ?? 1),
+        limit: Number(query.limit ?? 10),
+      });
     },
 
     async moderate(cid, type, itemId, userId) {
